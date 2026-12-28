@@ -17,9 +17,9 @@ const nl = {
   tryFree: "Probeer gratis",
   hero: {
     eyebrow: "JE SLIMME ASSISTENT OP JE WEBSITE",
-    titleA: "Je website praat.",
-    titleB: "Je klanten krijgen",
-    titleC: "antwoord.",
+    titleA: "Je klanten vragen.",
+    titleB: "Je website",
+    titleC: "antwoordt.",
     body: "Klerk beantwoordt vragen van je bezoekers, plant afspraken, bereidt offertes voor en vangt nieuwe klanten op. Dag en nacht, in hun eigen taal.",
     urlLabel: "Je website-URL",
     urlPlaceholder: "Vul je website-URL in…",

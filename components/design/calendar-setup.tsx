@@ -17,6 +17,30 @@ const NAME = { google: "Google Agenda", microsoft: "Outlook" } as const;
 const outcome = () => new URLSearchParams(window.location.search).get("agenda");
 
 /** Connect the agenda and choose three things: which days and hours, how long, and whether Klerk books straight away. */
+function GoogleLogo() {
+  return (
+    <svg className="link-logo" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z" />
+      <path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3.1-.8-4.7s.3-3.200.8-4.700l-7.900-6.100C.9 16.500 0 20.100 0 24s.9 7.500 2.600 10.800l7.900-6.100z" />
+      <path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.500-5.800c-2.100 1.400-4.800 2.300-8.400 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z" />
+    </svg>
+  );
+}
+
+function MicrosoftLogo() {
+  return (
+    <svg className="link-logo" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#F25022" d="M3 3h20.500v20.500H3z" />
+      <path fill="#7FBA00" d="M24.500 3H45v20.500H24.500z" />
+      <path fill="#00A4EF" d="M3 24.500h20.500V45H3z" />
+      <path fill="#FFB900" d="M24.500 24.500H45V45H24.500z" />
+    </svg>
+  );
+}
+
+const LOGO = { google: <GoogleLogo />, microsoft: <MicrosoftLogo /> };
+
 export function CalendarSetup() {
   const [view, setView] = useState<View | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -81,28 +105,42 @@ export function CalendarSetup() {
 
       {!view && <p className="setup-note">Even laden…</p>}
 
-      {view && !view.connection && (
-        <div className="setup-form">
-          {(["google", "microsoft"] as const).map((p) =>
-            view.available[p] ? (
-              <a key={p} className="button button-dark" href={`/api/calendar/connect/${p}`}>
-                Koppel {NAME[p]}
-              </a>
-            ) : (
-              <button key={p} className="button button-outline" disabled>
-                {NAME[p]} volgt binnenkort
-              </button>
-            ),
-          )}
-        </div>
+      {view && (
+        <ul className="link-list">
+          {(["google", "microsoft"] as const).map((p) => {
+            const on = view.connection?.provider === p;
+            return (
+              <li key={p} className="link-row">
+                {LOGO[p]}
+                <div className="link-text">
+                  <strong>{NAME[p]}</strong>
+                  <span className={on ? "link-state on" : "link-state"}>
+                    {on ? (
+                      <>
+                        <Check size={14} /> Gekoppeld{view.connection?.account ? ` (${view.connection.account})` : ""}
+                      </>
+                    ) : (
+                      "Niet gekoppeld"
+                    )}
+                  </span>
+                </div>
+                {!on && !view.connection && (view.available[p] ? (
+                  <a className="button button-dark" href={`/api/calendar/connect/${p}`}>
+                    Koppel
+                  </a>
+                ) : (
+                  <button className="button button-outline" disabled>
+                    Volgt binnenkort
+                  </button>
+                ))}
+              </li>
+            );
+          })}
+        </ul>
       )}
 
       {view?.connection && settings && (
         <div className="setup-options">
-          <p className="setup-note">
-            <Check size={14} /> Gekoppeld: {NAME[view.connection.provider]}
-            {view.connection.account ? ` (${view.connection.account})` : ""}
-          </p>
           <div>
             <strong>Op welke dagen mag Klerk afspraken maken?</strong>
             <div className="segmented" role="group" aria-label="Werkdagen">

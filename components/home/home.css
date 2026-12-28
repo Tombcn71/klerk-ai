@@ -5576,3 +5576,45 @@
     transform: translateY(8px);
   }
 }
+
+.site-shell .link-list {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.site-shell .link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+.site-shell .link-row strong {
+  display: block;
+  font-size: 16px;
+}
+.site-shell .link-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 15px;
+  color: var(--muted-foreground);
+}
+.site-shell .link-state.on {
+  color: var(--primary);
+  font-weight: 550;
+}
+
+.site-shell .link-logo {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+}
+.site-shell .link-text {
+  flex: 1;
+  min-width: 0;
+}

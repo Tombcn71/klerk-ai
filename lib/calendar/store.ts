@@ -101,6 +101,15 @@ export async function saveConnection(userId: string, provider: Provider, account
       refresh_token = excluded.refresh_token, updated_at = now()`;
 }
 
+/** Stores a renewed token, unless the owner disconnected or connected another account in the meantime. */
+export async function renewToken(c: CalendarConnection, refreshToken: string): Promise<void> {
+  const sql = db();
+  if (!sql) return;
+  const current = await getConnection(c.userId);
+  if (current?.provider !== c.provider || current.refreshToken !== c.refreshToken) return;
+  await sql`update klerk_calendars set refresh_token = ${seal(refreshToken)} where user_id = ${c.userId} and provider = ${c.provider}`;
+}
+
 export async function saveSettings(userId: string, settings: CalendarSettings): Promise<void> {
   const sql = db();
   if (!sql) return;

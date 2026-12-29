@@ -1,6 +1,6 @@
 import { amsterdamToUtc } from "@/lib/demo/appointment";
 import { accessToken, busyTimes, createEvent, type Busy, type NewEvent } from "./providers";
-import { getConnection, type CalendarConnection } from "./store";
+import { getConnection, renewToken, type CalendarConnection } from "./store";
 
 export type Slot = { start: string; label: string };
 
@@ -11,11 +11,19 @@ const todayAmsterdam = (now: Date) => new Intl.DateTimeFormat("en-CA", { timeZon
 
 const overlaps = (busy: Busy[], start: number, end: number) => busy.some((b) => b.start < end && b.end > start);
 
+/** Signs in to the owner's calendar and keeps the connection alive by storing a renewed token. */
+async function signIn(c: CalendarConnection): Promise<string> {
+  const { token, renewed } = await accessToken(c.provider, c.refreshToken);
+  // The old token still works for now, so a failed save must not stop the booking.
+  if (renewed) await renewToken(c, renewed).catch((e) => console.error("calendar token not renewed", e instanceof Error ? e.message : e));
+  return token;
+}
+
 /** Open times in the next two weeks, inside the owner's working days and hours; at most `perDay` per day, `days` days. */
 export async function freeSlots(c: CalendarConnection, now = new Date(), days = 3, perDay = 3): Promise<Slot[]> {
   const { settings } = c;
   const horizon = new Date(now.getTime() + 15 * 86400000);
-  const busy = await busyTimes(c.provider, await accessToken(c.provider, c.refreshToken), now, horizon);
+  const busy = await busyTimes(c.provider, await signIn(c), now, horizon);
   const minStart = now.getTime() + 2 * 3600000; // never offer a time that is almost now
   const step = Math.max(30, settings.minutes);
   const [y, m, d] = todayAmsterdam(now).split("-").map(Number);
@@ -56,7 +64,7 @@ export async function book(userId: string, event: NewEvent): Promise<"booked" | 
   const minutes = Number(local.slice(11, 13)) * 60 + Number(local.slice(14, 16));
   const span = (end - start) / 60000;
   if (!c.settings.days.includes(dow) || minutes < c.settings.startHour * 60 || minutes + span > c.settings.endHour * 60) return "taken";
-  const token = await accessToken(c.provider, c.refreshToken);
+  const token = await signIn(c);
   if ((await busyTimes(c.provider, token, new Date(start - 1), new Date(end + 1))).some((b) => b.start < end && b.end > start)) return "taken";
   await createEvent(c.provider, token, event);
   return "booked";

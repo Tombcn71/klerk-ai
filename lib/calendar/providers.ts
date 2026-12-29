@@ -60,8 +60,10 @@ export async function exchange(p: Provider, code: string, redirectUri: string): 
   return { refreshToken: t.refresh_token, account };
 }
 
-export async function accessToken(p: Provider, refreshToken: string): Promise<string> {
-  return (await tokenCall(p, { grant_type: "refresh_token", refresh_token: refreshToken })).access_token;
+/** Microsoft hands out a new refresh token (valid 90 days) on every use; `renewed` is that one, to be stored. */
+export async function accessToken(p: Provider, refreshToken: string): Promise<{ token: string; renewed?: string }> {
+  const t = await tokenCall(p, { grant_type: "refresh_token", refresh_token: refreshToken });
+  return { token: t.access_token, renewed: t.refresh_token && t.refresh_token !== refreshToken ? t.refresh_token : undefined };
 }
 
 /** Times the owner is already busy between two moments. */

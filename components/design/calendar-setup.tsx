@@ -101,7 +101,7 @@ export function CalendarSetup() {
         </div>
       </div>
 
-      {flag === "gekoppeld" && (
+      {flag === "gekoppeld" && view?.connection && (
         <p className="setup-note">
           <Check size={14} /> Je agenda is gekoppeld.
         </p>

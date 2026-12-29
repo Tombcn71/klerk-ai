@@ -117,7 +117,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
       ...c.sectors.items.map((s) => `${s.name}: ${s.title} ${s.body} ${s.examples.join("; ")}.`),
       ...c.faq.items.map((f) => `${f.q} ${f.a}`),
       pricingKnowledge(),
-      "Klerk werkt voor elk bedrijf met een website, bijvoorbeeld administratiekantoren, adviesbureaus, opleidingsinstituten, makelaars en installateurs.",
+      "Klerk werkt voor elk bedrijf met een website, bijvoorbeeld administratiekantoren, adviesbureaus, opleidingsinstituten, makelaars, coaches en financieel adviseurs.",
       "Bezoekers typen in hun eigen taal, bijvoorbeeld Nederlands, Engels, Turks of Pools, en krijgen antwoord in diezelfde taal. Praten (spraak) werkt in de taal van de website.",
     ];
     return parts.join("\n").slice(0, 9000);

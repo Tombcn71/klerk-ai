@@ -4,7 +4,7 @@ import type { Provider } from "./store";
 export type Busy = { start: number; end: number };
 export type NewEvent = { title: string; start: string; end: string; details: string; location?: string };
 
-const GOOGLE_SCOPES = "openid email https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.freebusy";
+const GOOGLE_SCOPES = "openid email https://www.googleapis.com/auth/calendar.events.owned https://www.googleapis.com/auth/calendar.freebusy";
 const MS_SCOPES = "offline_access User.Read Calendars.ReadWrite";
 
 export const configured = (p: Provider): boolean =>
@@ -28,7 +28,7 @@ export function authUrl(p: Provider, redirectUri: string, state: string): string
   return `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?${q}`;
 }
 
-async function tokenCall(p: Provider, params: Record<string, string>): Promise<{ access_token: string; refresh_token?: string; id_token?: string }> {
+async function tokenCall(p: Provider, params: Record<string, string>): Promise<{ access_token: string; refresh_token?: string; id_token?: string; scope?: string }> {
   const c = creds(p);
   const res = await fetch(c.token, {
     method: "POST",
@@ -39,10 +39,14 @@ async function tokenCall(p: Provider, params: Record<string, string>): Promise<{
   return res.json();
 }
 
+export class MissingPermission extends Error {}
+
 /** Code from the sign-in page → refresh token and the name of the connected account. */
 export async function exchange(p: Provider, code: string, redirectUri: string): Promise<{ refreshToken: string; account: string }> {
   const t = await tokenCall(p, { grant_type: "authorization_code", code, redirect_uri: redirectUri });
   if (!t.refresh_token) throw new Error("no refresh token");
+  // On Google's screen the owner can leave a permission unticked; without both, Klerk cannot plan anything.
+  if (p === "google" && !["calendar.freebusy", "calendar.events.owned"].every((s) => t.scope?.split(" ").includes(`https://www.googleapis.com/auth/${s}`))) throw new MissingPermission();
   let account = "";
   try {
     if (p === "google" && t.id_token) account = JSON.parse(Buffer.from(t.id_token.split(".")[1], "base64url").toString()).email ?? "";

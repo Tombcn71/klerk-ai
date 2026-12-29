@@ -47,9 +47,16 @@ export async function freeSlots(c: CalendarConnection, now = new Date(), days = 
 export async function book(userId: string, event: NewEvent): Promise<"booked" | "taken" | "none"> {
   const c = await getConnection(userId);
   if (!c || c.settings.mode !== "direct") return "none";
-  const token = await accessToken(c.provider, c.refreshToken);
   const start = Date.parse(event.start);
   const end = Date.parse(event.end);
+  // Only inside the owner's working days and hours, whatever the visitor or the model asked for.
+  const local = new Date(start).toLocaleString("sv-SE", { timeZone: "Europe/Amsterdam" }); // YYYY-MM-DD HH:mm:ss
+  const [y, mo, d] = local.slice(0, 10).split("-").map(Number);
+  const dow = new Date(Date.UTC(y, mo - 1, d, 12)).getUTCDay() || 7;
+  const minutes = Number(local.slice(11, 13)) * 60 + Number(local.slice(14, 16));
+  const span = (end - start) / 60000;
+  if (!c.settings.days.includes(dow) || minutes < c.settings.startHour * 60 || minutes + span > c.settings.endHour * 60) return "taken";
+  const token = await accessToken(c.provider, c.refreshToken);
   if ((await busyTimes(c.provider, token, new Date(start - 1), new Date(end + 1))).some((b) => b.start < end && b.end > start)) return "taken";
   await createEvent(c.provider, token, event);
   return "booked";

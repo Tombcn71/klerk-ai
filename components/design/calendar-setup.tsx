@@ -4,7 +4,14 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { toast } from "./toast";
 
-type Settings = { days: number[]; startHour: number; endHour: number; minutes: number; mode: "direct" | "ask" };
+type Kind = "phone" | "office" | "video" | "onsite";
+type Settings = { days: number[]; startHour: number; endHour: number; minutes: number; mode: "direct" | "ask"; kinds: Kind[]; address: string; videoLink: string };
+const KINDS: [Kind, string][] = [
+  ["phone", "Telefonisch"],
+  ["office", "Op kantoor"],
+  ["video", "Videogesprek"],
+  ["onsite", "Bij de klant"],
+];
 type View = {
   connection: { provider: "google" | "microsoft"; account: string; settings: Settings } | null;
   available: { google: boolean; microsoft: boolean };
@@ -64,6 +71,8 @@ export function CalendarSetup() {
 
   async function save() {
     if (!settings) return;
+    if (settings.kinds.includes("office") && !settings.address.trim()) return toast("Vul het adres van je kantoor in.", "error");
+    if (settings.kinds.includes("video") && !/^https:\/\/\S+$/.test(settings.videoLink.trim())) return toast("Plak de volledige link van je videogesprek (begint met https://).", "error");
     setBusy(true);
     const res = await fetch("/api/calendar", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(settings) });
     setBusy(false);
@@ -88,7 +97,7 @@ export function CalendarSetup() {
       <div className="card-heading">
         <div>
           <h2>2. Koppel je agenda</h2>
-          <p>Klerk ziet wanneer je vrij bent en zet afspraken direct in je agenda.</p>
+          <p>Klerk ziet wanneer je vrij bent en zet afspraken direct in je agenda. Alleen je vrije tijden gaan naar onze AI-leverancier, nooit wat er in je agenda staat.</p>
         </div>
       </div>
 
@@ -100,6 +109,12 @@ export function CalendarSetup() {
       {flag === "mislukt" && (
         <p className="setup-note" role="alert">
           Het koppelen is niet gelukt. Probeer het nog eens.
+        </p>
+      )}
+
+      {flag === "rechten" && (
+        <p className="setup-note" role="alert">
+          Klerk heeft alle vinkjes op het Google-scherm nodig. Klik nog eens op Koppel en zet ze allemaal aan.
         </p>
       )}
 
@@ -178,6 +193,28 @@ export function CalendarSetup() {
                 ))}
               </select>
             </div>
+          </div>
+          <div>
+            <strong>Hoe vinden afspraken plaats?</strong>
+            <div className="segmented" role="group" aria-label="Soort afspraak">
+              {KINDS.map(([kind, label]) => (
+                <button
+                  key={kind}
+                  className={settings.kinds.includes(kind) ? "active" : ""}
+                  aria-pressed={settings.kinds.includes(kind)}
+                  onClick={() => change({ kinds: settings.kinds.includes(kind) ? settings.kinds.filter((k) => k !== kind) : [...settings.kinds, kind] })}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <small>Kies je er meer dan één, dan vraagt Klerk de bezoeker wat hij wil.</small>
+            {settings.kinds.includes("office") && (
+              <input className="setup-select setup-wide" value={settings.address} placeholder="Adres van je kantoor" aria-label="Adres van je kantoor" onChange={(e) => change({ address: e.target.value })} />
+            )}
+            {settings.kinds.includes("video") && (
+              <input className="setup-select setup-wide" value={settings.videoLink} placeholder="https://meet.google.com/..." aria-label="Link naar je videogesprek" onChange={(e) => change({ videoLink: e.target.value })} />
+            )}
           </div>
           <div>
             <strong>Hoe lang duurt een afspraak?</strong>

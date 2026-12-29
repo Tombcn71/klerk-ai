@@ -35,9 +35,10 @@ function PrivacyPage() {
         </section>
         <section>
           <h2>6. Agenda-koppeling (Google en Microsoft)</h2>
-          <p>Koppel je als ondernemer je Google- of Outlook-agenda, dan gebruiken we alleen je beschikbaarheid (wanneer je bezet bent, zonder titels of details) en het aanmaken van afspraken in jouw agenda. Een afspraak van een bezoeker komt met naam, onderwerp en tijd in jouw agenda te staan. We lezen of bewaren geen andere agenda-inhoud.</p>
+          <p>Koppel je als ondernemer je Google- of Outlook-agenda, dan gebruiken we alleen je beschikbaarheid (wanneer je bezet bent, zonder titels of details) en het aanmaken van afspraken in jouw agenda. Een afspraak van een bezoeker komt met naam, onderwerp en tijd in jouw agenda te staan. We lezen of bewaren geen andere agenda-inhoud. Van je gekoppelde account bewaren we het e-mailadres, zodat je in het dashboard ziet welke agenda gekoppeld is.</p>
+          <p>Om tijden te kunnen voorstellen, sturen we je vrije tijden (alleen dag en tijd) naar onze AI-leverancier Anthropic, die het antwoord in de chat opstelt. Bezoekers van je website zien de voorgestelde tijden.</p>
           <p>Je toegangssleutel bewaren we versleuteld. Je kunt de koppeling altijd verbreken in het dashboard; dan verwijderen we de sleutel direct. Je kunt de toegang ook intrekken in je Google- of Microsoft-account.</p>
-          <p>We delen deze gegevens niet met derden, verkopen ze niet en gebruiken ze niet voor advertenties of het trainen van AI-modellen. Het gebruik en de overdracht van informatie die we van Google-API&apos;s ontvangen volgt het Google API Services User Data Policy, inclusief de Limited Use-vereisten. Alleen mensen bij Klerk AI die dat nodig hebben voor ondersteuning kunnen erbij, nooit om je agenda te lezen.</p>
+          <p>Verder delen we deze gegevens met niemand. We verkopen ze niet en gebruiken ze niet voor advertenties of het trainen van AI-modellen. Het gebruik en de overdracht van informatie die we van Google-API&apos;s ontvangen volgt het Google API Services User Data Policy, inclusief de Limited Use-vereisten. Alleen mensen bij Klerk AI die dat nodig hebben voor ondersteuning kunnen erbij, nooit om je agenda te lezen.</p>
         </section>
         <section>
           <h2>7. Je rechten</h2>

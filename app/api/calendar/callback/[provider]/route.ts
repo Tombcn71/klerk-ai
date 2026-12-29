@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-import { exchange } from "@/lib/calendar/providers";
+import { exchange, MissingPermission } from "@/lib/calendar/providers";
 import { saveConnection } from "@/lib/calendar/store";
 
 /** Where Google or Microsoft sends the owner back to; the answer is stored (encrypted) and the owner returns to the dashboard. */
@@ -23,6 +23,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ provider: s
     await saveConnection(userId, provider, account, refreshToken);
     return back("gekoppeld");
   } catch (e) {
+    if (e instanceof MissingPermission) return back("rechten");
     console.error("calendar connect failed", e instanceof Error ? e.message : e);
     return back("mislukt");
   }

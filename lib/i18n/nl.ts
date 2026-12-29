@@ -45,7 +45,7 @@ export const nl = {
         answer:
           "Klerk beantwoordt vragen van je bezoekers, plant afspraken en vangt aanvragen op, ook 's avonds. Voor wat voor bedrijf zoek je een assistent?",
         result: "Vraag beantwoord",
-        choices: ["Administratiekantoor", "Adviesbureau", "Opleidingsinstituut", "Installatiebedrijf"],
+        choices: ["Administratiekantoor", "Adviesbureau", "Opleidingsinstituut", "Makelaar"],
       },
       {
         question: "Hoe werkt het?",
@@ -138,7 +138,7 @@ export const nl = {
     title: "In drie stappen live",
     steps: [
       { title: "Koppel je content", description: "Plak je website-URL of upload documenten. Je assistent leert binnen minuten." },
-      { title: "Kies karakter en vaardigheden", description: "Kies een stem en toon, en zet vaardigheden aan zoals offertes, afspraken of leadverzameling." },
+      { title: "Koppel je agenda", description: "Verbind Google Agenda of Outlook. Klerk plant afspraken in op momenten dat jij vrij bent." },
       { title: "Plaats één regel code", description: "Zet de widget op je site. Bezoekers kunnen meteen chatten of praten." },
     ],
   },

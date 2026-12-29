@@ -29,8 +29,8 @@ export const sectorPages = {
       { from: "visitor", text: "Ik ben grafisch ontwerper." },
       { from: "klerk", text: "Dank je. Wat wil je het liefst uitbesteden: de boekhouding, de btw-aangifte of allebei?" },
       { from: "visitor", text: "Boekhouding en btw." },
-      { from: "klerk", text: "Dan plan ik graag een kennismaking met een adviseur. Op welke naam zet ik de aanvraag, en wat is je e-mailadres of telefoonnummer?" },
-      { from: "visitor", text: "Mark de Vries, mark.devries@gmail.com" },
+      { from: "klerk", text: "Dan plan ik graag een kennismaking met een adviseur. Daarvoor heb ik nog een paar gegevens van je nodig." },
+      { from: "visitor", text: "Mark de Vries, mark.devries@gmail.com, 06 12345678", form: [["Volledige naam", "Mark de Vries"], ["E-mailadres", "mark.devries@gmail.com"], ["Telefoonnummer", "06 12345678"]] },
       { from: "klerk", text: "Bedankt Mark! Ik heb je aanvraag doorgegeven. Het kantoor neemt snel contact met je op om een moment voor de kennismaking af te spreken." },
     ],
     lead: {
@@ -76,8 +76,8 @@ export const sectorPages = {
       { from: "visitor", text: "Een technisch installatiebedrijf met zestig medewerkers." },
       { from: "klerk", text: "Duidelijk. Waar lopen jullie nu het meest tegenaan?" },
       { from: "visitor", text: "Planning en overdracht tussen afdelingen gaan vaak mis." },
-      { from: "klerk", text: "Dank je. Op welke naam zet ik de aanvraag, en wat is je e-mailadres of telefoonnummer?" },
-      { from: "visitor", text: "Sanne Bakker, sanne.bakker@outlook.com" },
+      { from: "klerk", text: "Dank je. Daarvoor heb ik nog een paar gegevens van je nodig." },
+      { from: "visitor", text: "Sanne Bakker, sanne.bakker@outlook.com, 06 23456789", form: [["Volledige naam", "Sanne Bakker"], ["E-mailadres", "sanne.bakker@outlook.com"], ["Telefoonnummer", "06 23456789"]] },
       { from: "klerk", text: "Bedankt Sanne! Ik heb je vraag doorgegeven. Een adviseur neemt snel contact met je op en gaat graag met je aan de slag om jullie processen soepeler te laten lopen." },
     ],
     lead: {
@@ -123,8 +123,8 @@ export const sectorPages = {
       { from: "visitor", text: "Ik werk fulltime, dus het liefst in de avond." },
       { from: "klerk", text: "Duidelijk. Wil je een opleiding voor jezelf, of zoek je een training voor je team?" },
       { from: "visitor", text: "Voor mezelf." },
-      { from: "klerk", text: "Op welke naam zet ik de aanvraag, en wat is je e-mailadres of telefoonnummer?" },
-      { from: "visitor", text: "Ahmed Yilmaz, ahmed.yilmaz@gmail.com" },
+      { from: "klerk", text: "Daarvoor heb ik nog een paar gegevens van je nodig." },
+      { from: "visitor", text: "Ahmed Yilmaz, ahmed.yilmaz@gmail.com, 06 34567890", form: [["Volledige naam", "Ahmed Yilmaz"], ["E-mailadres", "ahmed.yilmaz@gmail.com"], ["Telefoonnummer", "06 34567890"]] },
       { from: "klerk", text: "Bedankt Ahmed! Ik heb je aanvraag doorgegeven. De opleidingsadviseur neemt snel contact met je op en vertelt je alles over de avondlessen en jouw mogelijkheden." },
     ],
     lead: {
@@ -140,45 +140,115 @@ export const sectorPages = {
     boundary:
       "Klerk helpt bij de oriëntatie. Je instituut bevestigt toelating, actuele beschikbaarheid en de definitieve inschrijving.",
   },
-  installatiebedrijven: {
-    name: "Installatiebedrijven",
-    title: "Meer installaties aangevraagd.",
-    emphasis: "Ook als je op het dak staat.",
+  makelaars: {
+    name: "Makelaars",
+    title: "Elke woningzoeker krijgt direct antwoord.",
+    emphasis: "Ook als je op bezichtiging bent.",
     description:
-      "Bezoekers die een warmtepomp, airco, zonnepanelen of badkamer willen laten installeren, krijgen direct antwoord. Klerk verzamelt wat jouw team nodig heeft voor een goede offerte en plant een opname, ook 's avonds en in het weekend.",
-    question: "Ik wil graag een offerte voor een warmtepomp.",
+      "Bezoekers die willen weten wat hun woning waard is of een bezichtiging willen, krijgen direct antwoord. Klerk beantwoordt vragen over je werkwijze en tarieven en plant een afspraak in je agenda.",
+    question: "Wat kost het om mijn woning te laten verkopen?",
     answer:
-      "Mooi, daar helpen we je graag bij. Wat voor woning heb je en uit welk bouwjaar? Dan kan het bedrijf een goede offerte maken.",
+      "Het kantoor werkt met een vast tarief of een percentage, dat staat op de tarievenpagina. Wil je dat een makelaar je woning vrijblijvend komt waarderen?",
     examples: [
-      ["Offerteaanvragen goed voorbereid", "Verzamel type woning, bouwjaar, huidige verwarming en postcode, zodat je een offerte kunt maken zonder terug te bellen."],
-      ["Een opname plannen", "Laat bezoekers een moment kiezen voor een bezoek aan de woning, ook 's avonds en in het weekend."],
-      ["Alle installaties op één plek", "Of het nu om een warmtepomp, airco, zonnepanelen of een nieuwe badkamer gaat: Klerk neemt de aanvraag op."],
+      ["Een waardebepaling plannen", "Laat verkopers een moment kiezen voor een vrijblijvende waardebepaling, direct in jouw agenda."],
+      ["Bezichtigingen inplannen", "Bezoekers kiezen zelf een tijd die past, ook 's avonds en in het weekend."],
+      ["Je werkwijze en tarieven uitgelegd", "Beantwoord vragen over verkoop, aankoop en kosten met de informatie die jouw kantoor beschikbaar stelt."],
     ],
     intake: [
-      { from: "klerk", text: "Hoi, ik ben Klerk, de slimme assistent van dit installatiebedrijf. Ik beantwoord je vragen en bereid je offerte voor. Waar kan ik je mee helpen?" },
-      { from: "visitor", text: "Ik wil graag een offerte voor een warmtepomp." },
-      { from: "klerk", text: "Mooi, daar helpen we je graag bij. Een paar korte vragen, dan kan het bedrijf een goede offerte maken. Wat voor woning heb je, en uit welk bouwjaar?" },
-      { from: "visitor", text: "Een tussenwoning uit 1995." },
-      { from: "klerk", text: "Dank je. Heb je al vloerverwarming, of werk je nu met radiatoren?" },
-      { from: "visitor", text: "Met radiatoren." },
-      { from: "klerk", text: "Genoteerd. Wat is je postcode, en op welk e-mailadres of telefoonnummer mag het bedrijf je bereiken?" },
-      { from: "visitor", text: "Lisa Jansen, 3511 AB, lisa.jansen@gmail.com" },
-      { from: "klerk", text: "Bedankt Lisa! Ik heb je aanvraag doorgegeven. Het bedrijf neemt snel contact met je op voor een afspraak om de woning te bekijken." },
+      { from: "klerk", text: "Hoi, ik ben Klerk, de slimme assistent van dit makelaarskantoor. Ik beantwoord je vragen en plan een afspraak. Waar kan ik je mee helpen?" },
+      { from: "visitor", text: "Ik wil mijn huis verkopen. Kunnen jullie komen kijken wat het waard is?" },
+      { from: "klerk", text: "Zeker, dat doen we vrijblijvend. Welke tijd past je het best?" },
+      { from: "visitor", text: "Donderdag 13:00." },
+      { from: "klerk", text: "Top! Dan heb ik nog een paar gegevens van je nodig om de afspraak te bevestigen." },
+      { from: "visitor", text: "Lisa van den Berg, lisa@voorbeeld.nl, 06 23456789", form: [["Volledige naam", "Lisa van den Berg"], ["E-mailadres", "lisa@voorbeeld.nl"], ["Telefoonnummer", "06 23456789"]] },
+      { from: "klerk", text: "Bedankt Lisa! De afspraak staat in de agenda van het kantoor. Je krijgt een bevestiging per e-mail.", calendar: "Donderdag 13:00" },
     ],
     lead: {
-      title: "Nieuwe offerteaanvraag",
+      title: "Nieuwe afspraak: waardebepaling",
       rows: [
-        ["Naam", "Lisa Jansen"],
-        ["Wens", "Warmtepomp"],
-        ["Woning", "Tussenwoning, bouwjaar 1995"],
-        ["Verwarming", "Radiatoren"],
-        ["Postcode", "3511 AB"],
-        ["Contact", "lisa.jansen@gmail.com"],
+        ["Naam", "Lisa van den Berg"],
+        ["Wens", "Woning laten waarderen"],
+        ["Afspraak", "Donderdag 13:00"],
+        ["Contact", "lisa@voorbeeld.nl"],
       ],
-      status: "Doorgegeven aan het bedrijf",
+      status: "Staat in je agenda",
     },
     boundary:
-      "Klerk neemt de aanvraag zorgvuldig op. Jij maakt de offerte en bevestigt de opname.",
+      "Klerk geeft uitleg en plant afspraken. De waardebepaling en het advies blijven bij jouw makelaars.",
+  },
+  coaches: {
+    name: "Coaches en loopbaanadviseurs",
+    title: "Van interesse naar een eerste gesprek.",
+    emphasis: "Zonder heen-en-weer mailen.",
+    description:
+      "Wie nadenkt over coaching of een nieuwe loopbaanstap, wil snel weten wat je doet en wat het kost. Klerk beantwoordt vragen over je trajecten en plant een kennismaking in je agenda.",
+    question: "Hoe werkt een coachtraject en wat kost het?",
+    answer:
+      "Een traject begint met een gratis kennismaking van een half uur. Daarna kies je een pakket, de prijzen staan op de tarievenpagina. Zal ik een kennismaking voor je inplannen?",
+    examples: [
+      ["Een kennismaking plannen", "Bezoekers kiezen zelf een moment dat jou past. De afspraak staat direct in je agenda."],
+      ["Je trajecten uitgelegd", "Beantwoord vragen over aanpak, duur en pakketprijzen met jouw eigen informatie."],
+      ["Een goed begin", "Klerk verzamelt de naam en contactgegevens, zodat je het gesprek zelf kunt voeren."],
+    ],
+    intake: [
+      { from: "klerk", text: "Hoi, ik ben Klerk, de slimme assistent van deze praktijk. Ik beantwoord je vragen en plan een kennismaking. Waar kan ik je mee helpen?" },
+      { from: "visitor", text: "Ik denk erover om van baan te veranderen. Wat kost een loopbaantraject?" },
+      { from: "klerk", text: "Een traject van drie sessies kost € 495. Wil je eerst vrijblijvend kennismaken?" },
+      { from: "visitor", text: "Ja graag." },
+      { from: "klerk", text: "Mooi. Welk moment past je het best?" },
+      { from: "visitor", text: "Dinsdag 09:00." },
+      { from: "klerk", text: "Top! Dan heb ik nog een paar gegevens van je nodig om de afspraak te bevestigen." },
+      { from: "visitor", text: "Sanne Bakker, sanne@voorbeeld.nl, 06 12345678", form: [["Volledige naam", "Sanne Bakker"], ["E-mailadres", "sanne@voorbeeld.nl"], ["Telefoonnummer", "06 12345678"]] },
+      { from: "klerk", text: "Bedankt Sanne! De kennismaking staat in de agenda. Je krijgt een bevestiging per e-mail.", calendar: "Dinsdag 09:00" },
+    ],
+    lead: {
+      title: "Nieuwe afspraak: kennismaking",
+      rows: [
+        ["Naam", "Sanne Bakker"],
+        ["Wens", "Loopbaantraject"],
+        ["Afspraak", "Dinsdag 09:00"],
+        ["Contact", "sanne@voorbeeld.nl"],
+      ],
+      status: "Staat in je agenda",
+    },
+    boundary:
+      "Klerk beantwoordt vragen over je aanbod en plant het eerste gesprek. De coaching zelf doe jij.",
+  },
+  "financieel-adviseurs": {
+    name: "Hypotheek- en financieel adviseurs",
+    title: "Afspraken plannen, zonder te bellen.",
+    emphasis: "Ook buiten kantoortijd.",
+    description:
+      "Wie een hypotheek of financieel advies zoekt, wil snel een afspraak. Klerk beantwoordt vragen over je werkwijze en kosten en plant het eerste gesprek in je agenda. Over iemands financiën vraagt Klerk niets.",
+    question: "Hoe werkt een gesprek met een hypotheekadviseur?",
+    answer:
+      "Het eerste gesprek is vrijblijvend en duurt ongeveer een uur. De adviseur bespreekt met je jouw situatie en wensen. Zal ik een afspraak voor je inplannen?",
+    examples: [
+      ["Een eerste gesprek plannen", "Bezoekers kiezen zelf een tijd, ook 's avonds. De afspraak staat direct in je agenda."],
+      ["Je werkwijze en kosten uitgelegd", "Beantwoord vragen over hoe een gesprek werkt en wat het kost met jouw eigen informatie."],
+      ["Alleen wat nodig is", "Klerk vraagt naam en contactgegevens, en niets over inkomen of schulden. Dat bespreek je zelf."],
+    ],
+    intake: [
+      { from: "klerk", text: "Hoi, ik ben Klerk, de slimme assistent van dit adviesbureau. Ik beantwoord je vragen en plan een gesprek met een adviseur. Waar kan ik je mee helpen?" },
+      { from: "visitor", text: "Ik wil een huis kopen. Kan ik een gesprek over een hypotheek inplannen?" },
+      { from: "klerk", text: "Zeker. Het eerste gesprek is vrijblijvend. Welk moment past je het best?" },
+      { from: "visitor", text: "Vrijdag 10:30." },
+      { from: "klerk", text: "Top! Dan heb ik nog een paar gegevens van je nodig om de afspraak te bevestigen." },
+      { from: "visitor", text: "Ahmed Yilmaz, ahmed@voorbeeld.nl, 06 87654321", form: [["Volledige naam", "Ahmed Yilmaz"], ["E-mailadres", "ahmed@voorbeeld.nl"], ["Telefoonnummer", "06 87654321"]] },
+      { from: "klerk", text: "Bedankt Ahmed! De afspraak staat in de agenda van de adviseur. Je krijgt een bevestiging per e-mail.", calendar: "Vrijdag 10:30" },
+    ],
+    lead: {
+      title: "Nieuwe afspraak: oriënterend gesprek",
+      rows: [
+        ["Naam", "Ahmed Yilmaz"],
+        ["Wens", "Hypotheek voor een koopwoning"],
+        ["Afspraak", "Vrijdag 10:30"],
+        ["Contact", "ahmed@voorbeeld.nl"],
+      ],
+      status: "Staat in je agenda",
+    },
+    boundary:
+      "Klerk plant het gesprek en geeft uitleg over je werkwijze. Advies over hypotheek en financiën blijft bij jouw adviseurs.",
   },
 } as const;
 
@@ -197,4 +267,10 @@ export function sectorHead(key: SectorKey) {
   };
 }
 
-export type IntakeTurn = { from: "visitor" | "klerk"; text: string };
+/** `form`: the visitor fills in a small form instead of typing; `calendar`: a card to add the appointment to the calendar. */
+export type IntakeTurn = {
+  from: "visitor" | "klerk";
+  text: string;
+  form?: readonly (readonly [string, string])[];
+  calendar?: string;
+};

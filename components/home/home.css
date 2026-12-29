@@ -5618,3 +5618,67 @@
   flex: 1;
   min-width: 0;
 }
+
+.site-shell .setup-wide {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  margin-top: 10px;
+}
+
+.site-shell .sector-form {
+  display: grid;
+  gap: 10px;
+  margin-right: 40px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 14.5px;
+}
+.site-shell .sector-form > div > span {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 550;
+}
+.site-shell .sector-form-field {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+}
+.site-shell .sector-form-button {
+  justify-self: start;
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+.site-shell .sector-form-button.is-sent {
+  opacity: 0.55;
+}
+.site-shell .sector-calendar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-right: 40px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 15px;
+}
+.site-shell .sector-calendar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}

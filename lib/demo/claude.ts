@@ -172,9 +172,26 @@ export async function answer(
         "- APPOINTMENT: when the customer agrees a concrete day and time, pass it as `start` (YYYY-MM-DDTHH:mm, Amsterdam time) in submit_request, " +
         "and confirm the day and time in one short sentence; a card below your message lets the customer add it to their calendar. " +
         (calendar
-          ? "Use check_availability to see the real free times and offer two or three of them in one short sentence; never invent times. When the customer picks one, call submit_request with that exact `start`. If the tool answers that the time is taken, offer other free times. Never book in the past."
-          : "If they name no time, suggest one on a working day between 09:00 and 17:00. Never book in the past.")
+          ? "Use check_availability to see the real free times and offer three of them: one short sentence, then a last line `OPTIES: a | b | c` with those times (use the `say` text). Never invent times. When the customer picks one, call submit_request with that exact `start`. If the tool answers that the time is taken, offer other free times. Never book in the past."
+          : "If they name no time, offer three times on the coming working days between 09:00 and 17:00: one short sentence, then a last line `OPTIES: a | b | c` with those times (e.g. dinsdag 29 december om 09:00), in the customer's language. Never book in the past.")
       : baseSystem;
+  const kinds = calendar?.settings.kinds ?? [];
+  const KIND_TEXT = { phone: "Telefonisch", office: "Op kantoor", video: "Videogesprek", onsite: "Bij de klant" } as const;
+  const meeting =
+    kind === "demo" && kinds.length > 0
+      ? "\n- MEETING TYPE: appointments here can be: " +
+        kinds.map((k) => KIND_TEXT[k]).join(", ") +
+        ". " +
+        (kinds.length === 1
+          ? `Every appointment is: ${KIND_TEXT[kinds[0]]}. Say so when you confirm. `
+          : "As soon as the customer wants an appointment, first ask which kind they prefer in one short sentence with a last line `OPTIES: " + kinds.map((k) => KIND_TEXT[k]).join(" | ") + "`, then offer the times. ") +
+        (kinds.includes("onsite") ? "For 'Bij de klant' ask for the address in text first. " : "") +
+        "Pass the chosen kind as `meeting` (phone, office, video or onsite) in submit_request. Never state an address or link yourself: they are added to the appointment automatically.\n"
+      : "";
+  const form =
+    kind === "demo"
+      ? "\n- CONTACT DETAILS (overrides any instruction above to ask for them one by one): when you need the customer's name, email and phone number (to book an appointment or pass on a request), do NOT ask for them in the text. Write one short sentence (e.g. \"Top! Dan heb ik nog een paar gegevens nodig.\") and end the message with a last line containing only `FORMULIER`. A form appears; the customer's next message holds their name, email and phone: then call submit_request straight away. After the booking the customer may ask follow-up questions: a line `[Systeem: deze afspraak is al vastgelegd …]` in your own earlier message means the appointment is booked and in the calendar. Never say it is not booked or taken, never re-check it, and never apologise for it; answer the question from <web> or say the business will let them know. Only ask for place/floor in text, before the form, when the service needs it.\n"
+      : "";
   const list = parsePriceList(knowledge);
   const tools: Anthropic.Beta.BetaTool[] = [];
   if (kind === "demo" && list.items.length >= 1) {
@@ -234,6 +251,7 @@ export async function answer(
           place: { type: "string" },
           floor: { type: "string", description: "Floor / accessibility, e.g. ground floor" },
           preferred_day: { type: "string" },
+          meeting: { type: "string", enum: ["phone", "office", "video", "onsite"], description: "Kind of appointment, when the business offers more than one or one" },
           start: { type: "string", description: "Agreed appointment start, YYYY-MM-DDTHH:mm in Amsterdam time" },
           duration_minutes: { type: "integer", minimum: 15, maximum: 240, description: "Default 30" },
           description: { type: "string", description: "Anything else worth knowing" },
@@ -263,7 +281,7 @@ export async function answer(
       fallbacks: "default",
       output_config: { effort: "low" },
       cache_control: { type: "ephemeral" },
-      system,
+      system: system + meeting + form,
       messages,
       ...(tools.length > 0 ? { tools } : {}),
     });
@@ -306,7 +324,20 @@ export async function answer(
         const items = (input.items as { name: string; quantity?: number }[] | undefined) ?? [];
         const q = items.length > 0 && list.items.length > 0 ? quote(list, items) : lastQuote;
         const startMs = input.start ? amsterdamToUtc(String(input.start)) : null;
-        let booked: "booked" | "taken" | "none" = "none";
+        const picked = String(input.meeting ?? "") as keyof typeof KIND_TEXT;
+        const meetingKind = kinds.includes(picked) ? picked : kinds.length === 1 ? kinds[0] : undefined;
+        const cs = calendar?.settings;
+        const where = meetingKind === "office" ? cs?.address : meetingKind === "video" ? cs?.videoLink : meetingKind === "onsite" ? (input.place ? String(input.place) : undefined) : undefined;
+        const phoneText = String(input.phone ?? "");
+        const forOwner = meetingKind ? `Soort afspraak: ${KIND_TEXT[meetingKind]}${meetingKind === "phone" ? ` (bel de klant op ${phoneText})` : where ? `: ${where}` : ""}` : "";
+        const forCustomer = !meetingKind
+          ? ""
+          : meetingKind === "phone"
+            ? `Telefonisch: je wordt gebeld op ${phoneText}.`
+            : meetingKind === "video"
+              ? `Videogesprek: ${where}`
+              : `${KIND_TEXT[meetingKind]}${where ? `: ${where}` : ""}`;
+        let booked: "booked" | "taken" | "none" | "failed" = "none";
         if (startMs !== null && startMs > Date.now() && calendar) {
           const minutes = Math.min(240, Math.max(15, Number(input.duration_minutes) || calendar.settings.minutes));
           try {
@@ -314,11 +345,12 @@ export async function answer(
               title: `${String(input.name ?? "Klant")}: afspraak via Klerk`,
               start: new Date(startMs).toISOString(),
               end: new Date(startMs + minutes * 60000).toISOString(),
-              details: [`Telefoon: ${String(input.phone ?? "")}`, input.email ? `E-mail: ${String(input.email)}` : "", input.description ? String(input.description) : ""].filter(Boolean).join("\n"),
-              location: input.place ? String(input.place) : undefined,
+              details: [forOwner, `Telefoon: ${String(input.phone ?? "")}`, input.email ? `E-mail: ${String(input.email)}` : "", input.description ? String(input.description) : ""].filter(Boolean).join("\n"),
+              location: where || (input.place ? String(input.place) : undefined),
             });
           } catch (e) {
             console.error("booking failed", e instanceof Error ? e.message : e);
+            booked = "failed";
           }
         }
         if (booked === "taken") {
@@ -334,26 +366,31 @@ export async function answer(
           place: input.place ? String(input.place) : undefined,
           floor: input.floor ? String(input.floor) : undefined,
           preferredDay: input.start ? `${String(input.start).replace("T", " ")}${input.preferred_day ? ` (${String(input.preferred_day)})` : ""}` : input.preferred_day ? String(input.preferred_day) : undefined,
-          description: input.description ? String(input.description) : undefined,
+          description: [forOwner, input.description ? String(input.description) : ""].filter(Boolean).join("\n") || undefined,
           quote: q,
           priceAccepted: Boolean(input.price_accepted),
           conversation: turns,
           notifyTo,
+          customerNote: forCustomer || undefined,
           inCalendar: booked === "booked",
           ownerId: calendar?.userId ?? ownerId,
-          appointmentStart: startMs !== null && startMs > Date.now() ? new Date(startMs) : undefined,
+          appointmentStart: startMs !== null && startMs > Date.now() && booked !== "failed" ? new Date(startMs) : undefined,
         });
-        if (startMs !== null && startMs > Date.now()) {
+        // On a real website the card only appears for an appointment that is really in the calendar; a demo shows it as an example.
+        if (startMs !== null && startMs > Date.now() && (booked === "booked" || !live)) {
           const minutes = Math.min(240, Math.max(15, Number(input.duration_minutes) || 30));
           appointment = {
             title: `Afspraak bij ${name}`,
             start: new Date(startMs).toISOString(),
             end: new Date(startMs + minutes * 60000).toISOString(),
-            details: String(input.description ?? "").slice(0, 300),
-            location: input.place ? String(input.place) : undefined,
+            details: [forCustomer, String(input.description ?? "")].filter(Boolean).join("\n").slice(0, 300),
+            location: where || (input.place ? String(input.place) : undefined),
           };
         }
-        output = { ok: true, stored: r.saved, mailed: r.mailed, note: "Request passed on. Confirm to the customer in one short sentence." };
+        output =
+          live && startMs !== null && booked !== "booked"
+            ? { ok: true, stored: r.saved, note: "The request is saved but the time is NOT in the calendar yet. Do not confirm the time: say in one sentence that the business will confirm it shortly." }
+            : { ok: true, stored: r.saved, mailed: r.mailed, note: "Request passed on. Confirm to the customer in one short sentence." };
       } else {
         output = { error: "unknown tool" };
       }

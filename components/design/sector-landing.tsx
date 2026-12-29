@@ -109,10 +109,11 @@ export function SectorLanding({ sector }: { sector: SectorKey }) {
       <footer className="site-footer container">
         <div className="sector-footer-links">
           <Link to="/">Startpagina</Link>
-          <Link to="/administratiekantoren">Administratiekantoren</Link>
-          <Link to="/adviesbureaus">Adviesbureaus</Link>
-          <Link to="/opleidingsinstituten">Opleidingsinstituten</Link>
-          <Link to="/installatiebedrijven">Installatiebedrijven</Link>
+          {Object.entries(sectorPages).map(([key, sector]) => (
+            <Link key={key} to={`/${key}`}>
+              {sector.name}
+            </Link>
+          ))}
           <Link to="/prijzen">Prijzen</Link>
         </div>
         <div className="footer-bottom">

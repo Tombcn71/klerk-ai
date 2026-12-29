@@ -13,6 +13,17 @@ type Message = { role: "user" | "assistant"; text: string; appointment?: Appoint
 
 const TYPE_SPEED = 14;
 
+/** The server forgets tool results between turns, so a booked appointment is written into the history it gets (never shown). */
+function bookedNote(a: Appointment): string {
+  const when = new Date(a.start).toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  return `[Systeem: deze afspraak is al vastgelegd en staat in de agenda: ${when}. Controleer hem niet opnieuw.]`;
+}
+
+const FORM_TEXT = {
+  nl: { name: "Volledige naam", email: "E-mailadres", phone: "Telefoonnummer", send: "Bevestigen", invalid: "Controleer je gegevens.", n: "Naam", e: "E-mail", p: "Telefoon" },
+  en: { name: "Full name", email: "Email address", phone: "Phone number", send: "Confirm", invalid: "Please check your details.", n: "Name", e: "Email", p: "Phone" },
+} as const;
+
 export function DemoChat({
   name,
   assistantName,
@@ -52,6 +63,10 @@ export function DemoChat({
   const [thinking, setThinking] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [pendingAppt, setPendingAppt] = useState<Appointment | undefined>();
+  const [pendingForm, setPendingForm] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [details, setDetails] = useState({ name: "", email: "", phone: "" });
+  const [formError, setFormError] = useState(false);
   const [chars, setChars] = useState(0);
   const [input, setInput] = useState("");
   const [choices, setChoices] = useState<string[]>([]);
@@ -80,15 +95,17 @@ export function DemoChat({
     const id = setTimeout(() => {
       setMessages((m) => [...m, { role: "assistant", text: pending, appointment: pendingAppt }]);
       setPendingAppt(undefined);
+      setShowForm(pendingForm);
+      setPendingForm(false);
       setPending(null);
       setChars(0);
     }, 150);
     return () => clearTimeout(id);
-  }, [pending, chars, pendingAppt]);
+  }, [pending, chars, pendingAppt, pendingForm]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
-  }, [messages, thinking, chars, open]);
+  }, [messages, thinking, chars, open, showForm, formError]);
 
   useEffect(() => () => recognition.current?.stop(), []);
 
@@ -96,6 +113,7 @@ export function DemoChat({
     const convo = [...base, { role: "user" as const, text: question }];
     setMessages(convo);
     setChoices([]);
+    setShowForm(false);
     setThinking(true);
     let reply = labels.error;
     try {
@@ -107,13 +125,14 @@ export function DemoChat({
           assistant: assistantName?.trim() || undefined,
           key: assistantKey,
           knowledge,
-          messages: convo.slice(1).map((m) => ({ role: m.role, content: m.text })),
+          messages: convo.slice(1).map((m) => ({ role: m.role, content: m.appointment ? `${m.text}\n${bookedNote(m.appointment)}` : m.text })),
         }),
       });
       if (res.ok) {
-        const json = (await res.json()) as { text?: string; choices?: string[]; appointment?: Appointment };
+        const json = (await res.json()) as { text?: string; choices?: string[]; appointment?: Appointment; form?: boolean };
         reply = json.text || reply;
         setPendingAppt(json.appointment);
+        setPendingForm(Boolean(json.form));
         setChoices(Array.isArray(json.choices) ? json.choices : []);
       }
     } catch {
@@ -162,6 +181,20 @@ export function DemoChat({
     if (!q || thinking || pending !== null) return;
     setInput("");
     void ask(q, messages);
+  }
+
+  function submitForm(e: React.FormEvent) {
+    e.preventDefault();
+    const t = FORM_TEXT[lang];
+    const name = details.name.trim();
+    const email = details.email.trim();
+    const phone = details.phone.trim();
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || phone.replace(/\D/g, "").length < 8) {
+      setFormError(true);
+      return;
+    }
+    setFormError(false);
+    void ask(`${t.n}: ${name}\n${t.e}: ${email}\n${t.p}: ${phone}`, messages);
   }
 
   function toggleMic() {
@@ -367,6 +400,35 @@ export function DemoChat({
             {pending.slice(0, chars)}
             <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-blink bg-foreground" />
           </div>
+        )}
+        {showForm && pending === null && !thinking && (
+          <form onSubmit={submitForm} noValidate className="animate-in fade-in slide-in-from-bottom-1 flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+            {(
+              [
+                ["name", FORM_TEXT[lang].name, "text", "name"],
+                ["email", FORM_TEXT[lang].email, "email", "email"],
+                ["phone", FORM_TEXT[lang].phone, "tel", "tel"],
+              ] as const
+            ).map(([key, label, type, auto]) => (
+              <label key={key} className="flex flex-col gap-1 text-sm font-medium">
+                {label} <span className="sr-only">*</span>
+                <input
+                  type={type}
+                  autoComplete={auto}
+                  value={details[key]}
+                  onChange={(e) => {
+                    setFormError(false);
+                    setDetails((d) => ({ ...d, [key]: e.target.value }));
+                  }}
+                  className="h-11 rounded-lg border bg-background px-3 text-base font-normal outline-none focus:border-(--demo-brand)"
+                />
+              </label>
+            ))}
+            {formError && <p role="alert" className="text-sm text-red-600">{FORM_TEXT[lang].invalid}</p>}
+            <button type="submit" className="h-11 w-fit rounded-lg bg-(--demo-brand) px-5 font-semibold text-(--demo-on) transition hover:brightness-110">
+              {FORM_TEXT[lang].send}
+            </button>
+          </form>
         )}
         {choices.length > 0 && pending === null && !thinking && (
           <div className="flex flex-wrap gap-2">

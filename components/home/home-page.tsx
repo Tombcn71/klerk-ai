@@ -9,7 +9,9 @@ import {
   FileText,
   Globe,
   GraduationCap,
-  Wrench,
+  House,
+  Landmark,
+  Users,
   MessageSquare,
   Plus,
   ShieldCheck,
@@ -25,7 +27,7 @@ import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 import { localePath } from "@/lib/i18n/path";
 
-const sectorIcons = [Calculator, Briefcase, GraduationCap, Wrench];
+const sectorIcons = [Calculator, Briefcase, GraduationCap, House, Users, Landmark];
 const stepIcons = [Globe, Sparkles, MessageSquare];
 const featureIcons = [MessageSquare, CalendarDays, FileText];
 

@@ -47,7 +47,7 @@ export const en: Dict = {
         answer:
           "Klerk answers your visitors' questions, books appointments and captures requests, also in the evening. What kind of business is it for?",
         result: "Question answered",
-        choices: ["Administration firm", "Advisory firm", "Training institute", "Installation company"],
+        choices: ["Administration firm", "Advisory firm", "Training institute", "Estate agent"],
       },
       {
         question: "How does it work?",
@@ -140,7 +140,7 @@ export const en: Dict = {
     title: "Live in three simple steps",
     steps: [
       { title: "Connect your content", description: "Paste your website URL or upload documents. Your assistant learns in minutes." },
-      { title: "Pick a personality & skills", description: "Choose a voice and tone, then switch on skills like quotes, bookings or lead capture." },
+      { title: "Connect your calendar", description: "Link Google Calendar or Outlook. Klerk books appointments at times you are free." },
       { title: "Add one line of code", description: "Drop the widget on your site. Visitors can chat or speak right away." },
     ],
   },

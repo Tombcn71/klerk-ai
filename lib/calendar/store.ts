@@ -11,9 +11,16 @@ export type CalendarSettings = {
   endHour: number;
   minutes: number;
   mode: Mode;
+  /** How appointments take place; empty = not set yet. */
+  kinds: MeetingKind[];
+  address: string;
+  videoLink: string;
 };
 
-export const DEFAULT_SETTINGS: CalendarSettings = { days: [1, 2, 3, 4, 5], startHour: 9, endHour: 17, minutes: 30, mode: "direct" };
+export type MeetingKind = "phone" | "office" | "video" | "onsite";
+export const MEETING_KINDS: MeetingKind[] = ["phone", "office", "video", "onsite"];
+
+export const DEFAULT_SETTINGS: CalendarSettings = { days: [1, 2, 3, 4, 5], startHour: 9, endHour: 17, minutes: 30, mode: "direct", kinds: [], address: "", videoLink: "" };
 
 export type CalendarConnection = {
   userId: string;
@@ -114,5 +121,10 @@ export function cleanSettings(raw: unknown): CalendarSettings | null {
   const minutes = Number(r.minutes);
   if (!days || days.length === 0 || !Number.isInteger(startHour) || !Number.isInteger(endHour) || startHour < 0 || endHour > 24 || startHour >= endHour) return null;
   if (![15, 30, 45, 60, 90, 120].includes(minutes)) return null;
-  return { days, startHour, endHour, minutes, mode: r.mode === "ask" ? "ask" : "direct" };
+  const kinds = Array.isArray(r.kinds) ? MEETING_KINDS.filter((k) => (r.kinds as unknown[]).includes(k)) : [];
+  const address = typeof r.address === "string" ? r.address.trim().slice(0, 200) : "";
+  const videoLink = typeof r.videoLink === "string" ? r.videoLink.trim().slice(0, 300) : "";
+  if (kinds.includes("office") && !address) return null;
+  if (kinds.includes("video") && !/^https:\/\/\S+$/.test(videoLink)) return null;
+  return { days, startHour, endHour, minutes, mode: r.mode === "ask" ? "ask" : "direct", kinds, address, videoLink };
 }

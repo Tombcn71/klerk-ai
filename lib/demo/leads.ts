@@ -22,6 +22,8 @@ export type LeadInput = {
   ownerId?: string;
   /** UTC start of the agreed appointment. */
   appointmentStart?: Date;
+  /** What the customer is told about how the appointment takes place (phone, address, video link). */
+  customerNote?: string;
 };
 
 /** The request as plain text: everything needed to decide whether a trip is worth it. */
@@ -35,7 +37,7 @@ export function leadText(l: LeadInput): string {
     l.email ? `E-mail: ${l.email}` : "",
     l.place ? `Plaats: ${l.place}` : "",
     l.floor ? `Verdieping: ${l.floor}` : "",
-    l.preferredDay ? `${l.inCalendar ? "Afspraak" : "Voorkeursdag"}: ${l.preferredDay}` : "",
+    l.appointmentStart || l.preferredDay ? `${l.inCalendar ? "Afspraak" : "Voorkeursdag"}: ${l.appointmentStart ? WHEN.format(l.appointmentStart) : l.preferredDay}` : "",
     l.inCalendar ? "Deze afspraak staat al in je agenda." : "",
     "",
     l.priceAccepted
@@ -53,21 +55,57 @@ export function leadText(l: LeadInput): string {
   return lines.filter((x, i, a) => x !== "" || a[i - 1] !== "").join("\n");
 }
 
-/** Mail the request. Only when RESEND_API_KEY and LEAD_NOTIFY_EMAIL are set. */
+const WHEN = new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+const FROM = () => process.env.LEAD_FROM_EMAIL || "Klerk AI <onboarding@resend.dev>";
+
+/** The business gets the request; the customer gets a confirmation when there is an appointment and an email address. Plain text only. */
 async function notify(l: LeadInput): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  const to = l.notifyTo || process.env.LEAD_NOTIFY_EMAIL;
-  if (!key || !to) return false;
-  const from = process.env.LEAD_FROM_EMAIL || "Klerk AI <onboarding@resend.dev>";
+  if (!key) return false;
+  const resend = new Resend(key);
+  const when = l.appointmentStart ? WHEN.format(l.appointmentStart) : "";
   const total = l.quote && l.quote.lines.length > 0 ? ` — ${euro(l.quote.totalCents)}` : "";
-  const res = await new Resend(key).emails.send({
-    from,
-    to,
-    subject: `Nieuwe aanvraag: ${l.name}${l.place ? `, ${l.place}` : ""}${total}`,
-    text: leadText(l),
-  });
-  if (res.error) console.error("lead mail failed", res.error.message);
-  return !res.error;
+  const customerEmail = l.email && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(l.email) ? l.email : undefined;
+  let ok = false;
+
+  const to = l.notifyTo || process.env.LEAD_NOTIFY_EMAIL;
+  if (to) {
+    const res = await resend.emails.send({
+      from: FROM(),
+      to,
+      replyTo: customerEmail,
+      subject: when && l.inCalendar ? `Nieuwe afspraak: ${l.name}, ${when}` : `Nieuwe aanvraag: ${l.name}${l.place ? `, ${l.place}` : ""}${total}`,
+      text: leadText(l),
+    });
+    if (res.error) console.error("lead mail failed", res.error.message);
+    ok = !res.error;
+  }
+
+  // Only for a real customer of ours and an appointment that really is in the calendar: never from a demo.
+  if (when && customerEmail && l.ownerId && l.inCalendar) {
+    const text = [
+      `Hallo ${l.name.split(" ")[0]},`,
+      "",
+      `Je afspraak bij ${l.company} staat vast: ${when}.`,
+      l.customerNote ?? "",
+      "",
+      l.notifyTo ? "Wil je de afspraak verzetten? Antwoord dan gewoon op deze mail." : "Wil je de afspraak verzetten? Neem dan contact op met het kantoor.",
+      "",
+      `Tot dan!`,
+      l.company,
+    ]
+      .filter((x, i, a) => x !== "" || a[i - 1] !== "")
+      .join("\n");
+    const res = await resend.emails.send({
+      from: FROM().replace(/^[^<]*</, `${l.company.replace(/[<>"]/g, "")} via Klerk <`),
+      to: customerEmail,
+      replyTo: l.notifyTo || undefined,
+      subject: `Je afspraak bij ${l.company}: ${when}`,
+      text,
+    });
+    if (res.error) console.error("customer mail failed", res.error.message);
+  }
+  return ok;
 }
 
 /**

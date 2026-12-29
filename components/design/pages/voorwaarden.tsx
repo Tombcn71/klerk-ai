@@ -12,7 +12,7 @@ function TermsPage() {
       <article className="legal-copy">
         <section>
           <h2>1. Aanbieder</h2>
-          <p>Klerk AI is een slimme digitale website-assistent voor zakelijke klanten. Je bereikt ons via <a href="mailto:info@klerkai.nl">info@klerkai.nl</a>.</p>
+          <p>Klerk AI is een slimme digitale website-assistent voor zakelijke klanten. Klerk AI is een handelsnaam van Thomas Balthasar van Reijn, Calle Riera Blanca 196, 6º 4ª, 08902 L’Hospitalet de Llobregat (Barcelona), Spanje. NIF: X6057414L. Je bereikt ons via <a href="mailto:info@klerkai.nl">info@klerkai.nl</a>.</p>
         </section>
         <section>
           <h2>2. De dienst</h2>

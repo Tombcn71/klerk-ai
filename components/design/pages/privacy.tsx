@@ -13,7 +13,7 @@ function PrivacyPage() {
       <article className="legal-copy">
         <section>
           <h2>1. Wie is verantwoordelijk?</h2>
-          <p>Klerk AI is verantwoordelijk voor de verwerking van persoonsgegevens via deze website. Je bereikt ons via <a href="mailto:info@klerkai.nl">info@klerkai.nl</a> of de <Link to="/contact">contactpagina</Link>.</p>
+          <p>Klerk AI is verantwoordelijk voor de verwerking van persoonsgegevens via deze website. Klerk AI is een handelsnaam van Thomas Balthasar van Reijn, Calle Riera Blanca 196, 6º 4ª, 08902 L’Hospitalet de Llobregat (Barcelona), Spanje. NIF: X6057414L. Je bereikt ons via <a href="mailto:info@klerkai.nl">info@klerkai.nl</a> of de <Link to="/contact">contactpagina</Link>.</p>
         </section>
         <section>
           <h2>2. Welke gegevens verwerken we?</h2>

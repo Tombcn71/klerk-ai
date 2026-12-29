@@ -32,7 +32,11 @@ function ensureTable(): Promise<void> {
       cancel_at_period_end boolean not null default false,
       updated_at timestamptz not null default now()
     )
-  `.then(() => undefined));
+  `.then(() => undefined)
+    .catch((e) => {
+      ready = undefined; // a failed connection must not be remembered: the next request tries again
+      throw e;
+    }));
 }
 
 type Row = {

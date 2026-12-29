@@ -61,7 +61,11 @@ function ensureTable(): Promise<void> {
       settings jsonb not null,
       updated_at timestamptz not null default now()
     )
-  `.then(() => undefined));
+  `.then(() => undefined)
+    .catch((e) => {
+      ready = undefined; // a failed connection must not be remembered: the next request tries again
+      throw e;
+    }));
 }
 
 type Row = { user_id: string; provider: Provider; account: string; refresh_token: string; settings: Partial<CalendarSettings> };

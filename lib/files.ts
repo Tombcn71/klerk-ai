@@ -16,7 +16,11 @@ function ensureTable(): Promise<void> {
     )
   `
     .then(() => sql`create index if not exists klerk_files_user_idx on klerk_files (user_id, created_at)`)
-    .then(() => undefined));
+    .then(() => undefined)
+    .catch((e) => {
+      ready = undefined; // a failed connection must not be remembered: the next request tries again
+      throw e;
+    }));
 }
 
 export const MAX_FILES = 10;

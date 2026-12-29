@@ -41,7 +41,11 @@ function ensureTable(): Promise<void> {
   `
     .then(() => sql`alter table klerk_assistants add column if not exists prices text not null default ''`)
     .then(() => sql`alter table klerk_assistants add column if not exists notify_email text not null default ''`)
-    .then(() => undefined));
+    .then(() => undefined)
+    .catch((e) => {
+      ready = undefined; // a failed connection must not be remembered: the next request tries again
+      throw e;
+    }));
 }
 
 type Row = {

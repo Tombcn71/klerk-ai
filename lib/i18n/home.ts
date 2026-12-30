@@ -16,7 +16,7 @@ const nl = {
   contact: "Contact",
   tryFree: "Probeer gratis",
   hero: {
-    eyebrow: "JE SLIMME ASSISTENT OP JE WEBSITE",
+    eyebrow: "SLIMME ASSISTENT VOOR JE WEBSITE",
     titleA: "Je klanten vragen.",
     titleB: "Je website",
     titleC: "antwoordt.",

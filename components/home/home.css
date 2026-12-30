@@ -231,6 +231,13 @@
     letter-spacing: 0;
     text-transform: none;
   }
+  @media (max-width: 420px) {
+    .hero-eyebrow {
+      font-size: clamp(11px, 3.4vw, 14px);
+      padding-inline: 12px;
+      white-space: nowrap;
+    }
+  }
   .hero-eyebrow .status-dot {
     background: #ffffff;
     box-shadow: 0 0 0 3px rgb(255 255 255 / 22%);

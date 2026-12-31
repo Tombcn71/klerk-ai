@@ -183,7 +183,7 @@ export function Billing({
             <article className={`saas-card pricing-card ${recommended ? "recommended-plan" : ""}`} key={plan.name}>
               {recommended && (
                 <span className="recommended-label">
-                  {publicPage ? "MEEST GEKOZEN" : current === id ? "JOUW PAKKET" : "DE FIJNSTE COLLEGA VOOR JE KANTOOR"}
+                  {publicPage ? "AANRADER" : current === id ? "JOUW PAKKET" : "DE FIJNSTE COLLEGA VOOR JE KANTOOR"}
                 </span>
               )}
               <h2>{plan.name}</h2>

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { viewer } from "@/lib/auth/session";
 import { getAccount, hasAccess, saveCustomer } from "@/lib/billing/accounts";
-import { isInterval, isPlan, lookupKey, siteUrl, stripe } from "@/lib/billing/stripe";
+import { isInterval, isPlan, priceFor, siteUrl, stripe } from "@/lib/billing/stripe";
 import { trialDays } from "@/lib/pricing";
 
 /** Starts the Stripe Checkout (14 days free) for the office and returns its address. */
@@ -22,8 +22,7 @@ export async function POST(request: Request) {
   // Someone with a running subscription changes plan in the Stripe portal, not through a second checkout.
   if (hasAccess(account)) return NextResponse.json({ error: "has-subscription" }, { status: 409 });
 
-  const prices = await s.prices.list({ lookup_keys: [lookupKey(body.plan, body.interval)], active: true });
-  const price = prices.data[0];
+  const price = await priceFor(s, body.plan, body.interval);
   if (!price) return NextResponse.json({ error: "no-price" }, { status: 500 });
 
   let customerId = account?.customerId ?? null;
@@ -41,7 +40,7 @@ export async function POST(request: Request) {
   const session = await s.checkout.sessions.create({
     mode: "subscription",
     customer: customerId,
-    line_items: [{ price: price.id, quantity: 1 }],
+    line_items: [{ price, quantity: 1 }],
     subscription_data: { trial_period_days: trialDays, metadata: { office_id: officeId } },
     client_reference_id: officeId,
     locale: lang,

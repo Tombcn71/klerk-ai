@@ -19,17 +19,25 @@ async function signIn(c: CalendarConnection): Promise<string> {
   return token;
 }
 
-/** Open times in the next two weeks, inside the owner's working days and hours; at most `perDay` per day, `days` days. */
-export async function freeSlots(c: CalendarConnection, now = new Date(), days = 3, perDay = 3): Promise<Slot[]> {
+/** How far ahead a visitor can ask for a day. */
+const MAX_DAYS_AHEAD = 90;
+
+/** Open times inside the owner's working days and hours: all of them on `date` (YYYY-MM-DD), or else the first few in the next two weeks. */
+export async function freeSlots(c: CalendarConnection, { date: only, now = new Date() }: { date?: string; now?: Date } = {}): Promise<Slot[]> {
+  const days = only ? 1 : 3;
+  const perDay = only ? Infinity : 3;
   const { settings } = c;
-  const horizon = new Date(now.getTime() + 15 * 86400000);
-  const busy = await busyTimes(c.provider, await signIn(c), now, horizon);
   const minStart = now.getTime() + 2 * 3600000; // never offer a time that is almost now
   const step = Math.max(30, settings.minutes);
   const [y, m, d] = todayAmsterdam(now).split("-").map(Number);
+  const ahead = only ? Math.round((Date.parse(only) - Date.UTC(y, m - 1, d)) / 86400000) : 0;
+  if (!(ahead >= 0 && ahead <= MAX_DAYS_AHEAD)) return [];
+  const last = only ? ahead + 1 : 15;
+  const from = new Date(Math.max(now.getTime(), now.getTime() + (ahead - 1) * 86400000));
+  const busy = await busyTimes(c.provider, await signIn(c), from, new Date(now.getTime() + (last + 1) * 86400000));
   const out: Slot[] = [];
   let daysUsed = 0;
-  for (let i = 0; i < 15 && daysUsed < days; i++) {
+  for (let i = ahead; i < last && daysUsed < days; i++) {
     const day = new Date(Date.UTC(y, m - 1, d + i, 12));
     const iso = day.getUTCDay() === 0 ? 7 : day.getUTCDay();
     if (!settings.days.includes(iso)) continue;

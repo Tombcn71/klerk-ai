@@ -45,7 +45,7 @@ export async function POST(request: Request) {
 
 async function sync(sub: Stripe.Subscription) {
   const item = sub.items.data[0];
-  const from = fromLookupKey(item?.price.lookup_key);
+  const from = fromLookupKey(item?.price.lookup_key ?? item?.price.metadata?.klerk_key);
   const seconds = (n: number | null | undefined) => (n ? new Date(n * 1000) : null);
   await saveSubscription({
     customerId: typeof sub.customer === "string" ? sub.customer : sub.customer.id,

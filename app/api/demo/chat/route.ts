@@ -48,10 +48,10 @@ export async function POST(request: Request) {
 
   try {
     const { text: raw, appointment } = await answer(name, knowledge, turns, body?.kind === "self" ? "self" : "demo", assistant, notifyTo, typeof body?.key === "string", calendar, ownerId);
-    // A closing line "OPCIONES: a | b | c" becomes tappable choices instead of text.
+    // A closing line "OPTIES: a | b | c" becomes tappable choices instead of text.
     const wantsForm = /(^|\n)\s*FORMULIER\s*(\n|$)/i.test(raw);
     const clean = raw.replace(/(^|\n)\s*FORMULIER\s*(?=\n|$)/gi, "").trim();
-    const m = clean.match(/\n?\s*(?:OPCIONES|OPTIES|OPTIONS)\s*:\s*(.+)\s*$/i);
+    const m = clean.match(/\n?\s*(?:OPTIES|OPTIONS)\s*:\s*(.+)\s*$/i);
     const choices = m
       ? m[1].split("|").map((c) => c.trim().replace(/[.`]+$/g, "")).filter((c) => c && c.length <= 40).slice(0, 7)
       : [];

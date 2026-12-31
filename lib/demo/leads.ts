@@ -45,7 +45,7 @@ export function leadText(l: LeadInput): string {
       : "De klant heeft nog niet bevestigd dat de prijs akkoord is.",
   ];
   if (q && q.lines.length > 0) {
-    lines.push("", "Wat de klant laat ophalen:");
+    lines.push("", "Waar het om gaat:");
     for (const line of q.lines) lines.push(`- ${line.unit ? `${line.quantity} ${line.unit}` : `${line.quantity}x`} ${line.matched}: ${line.from ? "vanaf " : ""}${euro(line.lineCents)}${line.unit && ["maand", "kwartaal", "jaar"].includes(line.unit) ? ` per ${line.unit}` : ""}`);
     if (q.travelFeeCents) lines.push(`- Voorrijkosten: ${euro(q.travelFeeCents)}`);
     if (q.totalCents > 0) lines.push(`TOTAAL EENMALIG (indicatie): ${euro(q.totalCents)}`);

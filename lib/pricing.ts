@@ -31,7 +31,7 @@ const make = (name: Plan["name"], monthly: number, conversations: number, desc: 
 });
 
 export const plans: Plan[] = [
-  make("Start", 99, 200, "Een slimme eerste stap."),
+  make("Start", 79, 200, "Een slimme eerste stap."),
   make("Groei", 149, 500, "Meer ruimte voor je kantoor."),
 ];
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import { CheckCircle2, Mic, SendHorizontal, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { homeCopy } from "@/lib/i18n/home";
@@ -25,6 +26,8 @@ type Recognition = {
 type RecognitionCtor = new () => Recognition;
 
 const TYPE_SPEED = 18;
+/** Window event that opens the chat. */
+export const OPEN_CHAT = "klerk:open-chat";
 
 function getRecognition(): RecognitionCtor | undefined {
   if (typeof window === "undefined") return undefined;
@@ -34,6 +37,7 @@ function getRecognition(): RecognitionCtor | undefined {
 
 export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
   const w = t.widget;
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   // First time the chat opens, the mic pulses softly (a few seconds) so people notice they can talk.
   const [micHint, setMicHint] = useState<"idle" | "on" | "done">("idle");
@@ -169,17 +173,10 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
     })();
   }
 
-  /** A tapped follow-up option: "see it on your website" goes to the URL field, the rest continues the conversation. */
+  /** A tapped follow-up option: "try it free" goes to the sign-up page, the rest continues the conversation. */
   function chooseFollowUp(choice: string) {
-    if (choice === c0.hero.urlButton) {
-      setOpen(false);
-      const field = document.querySelector<HTMLInputElement>("#website-demo input");
-      if (field) {
-        field.scrollIntoView({ block: "center", behavior: "smooth" });
-        setTimeout(() => field.focus({ preventScroll: true }), 400);
-      } else {
-        window.location.assign(localePath(lang, "#website-demo"));
-      }
+    if (choice === c0.hero.tryButton) {
+      router.push(localePath(lang, "/aanmelden"));
       return;
     }
     ask(choice);
@@ -199,6 +196,14 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
     setPending({ text: w.greeting });
     if (question) setQueued(question);
   }
+
+  // Any button on the page can open the chat (see hero-actions.tsx).
+  const onOpenRequest = useEffectEvent(() => openChat());
+  useEffect(() => {
+    const listener = () => onOpenRequest();
+    window.addEventListener(OPEN_CHAT, listener);
+    return () => window.removeEventListener(OPEN_CHAT, listener);
+  }, []);
 
   function chooseChip(item: Item) {
     if (messages.length === 0 && pending) {
@@ -393,7 +398,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
                     onClick={() => chooseFollowUp(c)}
                     className={cn(
                       "animate-in fade-in slide-in-from-bottom-1 rounded-full px-3.5 py-1.5 text-sm shadow-sm ring-1 ring-black/5 transition",
-                      c === c0.hero.urlButton ? "bg-primary text-primary-foreground hover:brightness-110" : "bg-white text-ink hover:bg-brand-soft",
+                      c === c0.hero.tryButton ? "bg-primary text-primary-foreground hover:brightness-110" : "bg-white text-ink hover:bg-brand-soft",
                     )}
                   >
                     {c}

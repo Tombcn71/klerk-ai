@@ -4553,47 +4553,6 @@
     }
   }
   /* Website-first demo, using the shared green-mint palette */
-  .website-url-form {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--card);
-    border: 2px solid var(--foreground);
-    padding: 6px;
-    border-radius: 999px;
-    box-shadow: 0 5px 18px var(--shadow);
-    max-width: 490px;
-  }
-  .website-url-form > svg {
-    margin-left: 9px;
-    color: var(--green);
-    flex-shrink: 0;
-  }
-  .website-url-form input {
-    flex: 1;
-    min-width: 0;
-    border: 0;
-    background: transparent;
-    font-size: 15px;
-    padding: 8px 0;
-  }
-  .website-url-form .button {
-    border-radius: 999px;
-    font-size: 14.5px;
-    padding-inline: 13px;
-    min-height: 43px;
-    gap: 8px;
-    white-space: nowrap;
-  }
-  .url-demo-caption {
-    color: var(--muted-foreground);
-    font-size: 13px;
-    line-height: 1.8;
-    margin: 11px 0 14px;
-  }
-  .url-demo-caption span {
-    color: var(--green);
-  }
   .example-demo-link {
     font-size: 14px;
   }
@@ -4916,17 +4875,6 @@
     font-size: 14px;
   }
   @media (max-width: 760px) {
-    .website-url-form {
-      gap: 7px;
-    }
-    .website-url-form input {
-      font-size: 14px;
-    }
-    .website-url-form .button {
-      font-size: 13px;
-      padding-inline: 9px;
-      gap: 5px;
-    }
     .website-stage {
       min-height: 450px;
     }
@@ -5495,32 +5443,31 @@
     font-size: 17px;
     line-height: 1.75;
   }
-  .hero-centered .website-url-form {
-    max-width: 640px;
-    margin-inline: auto;
-    padding: 8px;
+  .hero-centered .hero-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+  }
+  .hero-centered .hero-actions .button {
+    min-height: 58px;
+    padding-inline: 28px;
+    gap: 12px;
     border-radius: 999px;
-  }
-  .hero-centered .website-url-form > svg {
-    margin-left: 16px;
-  }
-  .hero-centered .website-url-form input {
     font-size: 17px;
+    cursor: pointer;
   }
-  .hero-centered .website-url-form .button {
-    min-height: 50px;
-    padding-inline: 24px;
-    border-radius: 999px;
-    font-size: 16px;
+  .hero-centered .hero-actions .button-outline:hover {
+    border-color: var(--primary);
   }
-  .hero-centered .url-demo-caption {
-    font-size: 15px;
-    margin: 18px 0 10px;
+  @media (max-width: 560px) {
+    .hero-centered .hero-actions .button {
+      width: 100%;
+    }
   }
   .hero-centered .trial-note {
     justify-content: center;
     font-size: 15px;
-    margin-top: 0;
+    margin-top: 24px;
   }
   .sector-pills-section {
     display: grid;
@@ -5577,22 +5524,7 @@
       font-size: 17px;
       margin-bottom: 30px;
     }
-    .hero-centered .website-url-form {
-      border-radius: 18px;
-      flex-wrap: wrap;
-      padding: 8px;
-    }
-    .hero-centered .website-url-form > svg {
-      margin-left: 10px;
-    }
-    .hero-centered .website-url-form input {
-      flex: 1 1 140px;
-    }
-    .hero-centered .website-url-form .button {
-      width: 100%;
-      border-radius: 12px;
-    }
-    .sector-pills-section {
+            .sector-pills-section {
       grid-template-columns: 1fr;
       gap: 28px;
       padding-block: 40px 70px;

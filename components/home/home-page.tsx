@@ -22,7 +22,7 @@ import { PlatformMarquee } from "./platform-marquee";
 import { homeCopy, sectorHref } from "@/lib/i18n/home";
 import { ChatWidget } from "@/components/landing/chat-widget";
 import { getDictionary } from "@/lib/i18n";
-import { HeroUrlForm } from "./hero-url-form";
+import { HeroActions } from "./hero-actions";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 import { localePath } from "@/lib/i18n/path";
@@ -51,13 +51,10 @@ export function HomePage({ lang }: { lang: Locale }) {
                 {c.hero.titleB} <span><em>{c.hero.titleC}</em></span>
               </h1>
               <p className="hero-description">{c.hero.body}</p>
-              <HeroUrlForm copy={c.hero} lang={lang} />
-              <p className="url-demo-caption">
-                {c.hero.caption} <span>{c.hero.captionFree}</span>
-              </p>
+              <HeroActions copy={c.hero} lang={lang} />
               <div className="trial-note">
                 <Check size={13} />
-                {c.hero.note[0]} <span /> {c.hero.note[1]}
+                {c.hero.note}
               </div>
             </div>
           </section>
@@ -171,9 +168,9 @@ export function HomePage({ lang }: { lang: Locale }) {
                     {c.how.titleA} <em>{c.how.titleB}</em>
                   </h2>
                 </div>
-                <a className="text-link" href="#website-demo">
+                <Link className="text-link" href={localePath(lang, "/aanmelden")}>
                   {c.how.link} <ArrowUpRight size={16} />
-                </a>
+                </Link>
               </div>
               <div className="steps-grid">
                 {c.how.steps.map((step, i) => {
@@ -226,7 +223,7 @@ export function HomePage({ lang }: { lang: Locale }) {
                     </span>
                   ))}
                 </div>
-                <Link className="button button-lime" href={localePath(lang, "#website-demo")}>
+                <Link className="button button-lime" href={localePath(lang, "/aanmelden")}>
                   {c.dashboard.button} <ArrowUpRight size={16} />
                 </Link>
               </div>
@@ -313,7 +310,7 @@ export function HomePage({ lang }: { lang: Locale }) {
                 <br />
                 <em>{c.final.titleB}</em>
               </h2>
-              <Link className="button button-dark" href={localePath(lang, "#website-demo")}>
+              <Link className="button button-dark" href={localePath(lang, "/aanmelden")}>
                 {c.final.button} <ArrowUpRight size={17} />
               </Link>
               <span className="final-note">{c.final.note}</span>

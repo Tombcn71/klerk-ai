@@ -56,8 +56,8 @@ export function PublicSupport({
             <Link to="/contact">Contact</Link>
           </nav>
           <div className="header-actions">
-            <Link to="/" hash="website-demo" className="button button-dark header-cta">
-              Zie het op jouw website <ArrowUpRight size={15} />
+            <Link to="/aanmelden" className="button button-dark header-cta">
+              Probeer gratis <ArrowUpRight size={15} />
             </Link>
             <button
               className="mobile-toggle"
@@ -86,8 +86,8 @@ export function PublicSupport({
             klerk<span className="brand-ai">AI.</span>
           </Link>
           <Link to="/prijzen">Prijzen</Link>
-          <Link to="/" hash="website-demo">
-            Zie het op jouw website
+          <Link to="/aanmelden">
+            Probeer gratis
           </Link>
         </div>
         <SupportLinks />

@@ -33,8 +33,8 @@ export function SectorLanding({ sector }: { sector: SectorKey }) {
           </nav>
           <div className="header-actions">
             <AuthActions lang={lang} login="Inloggen" />
-            <Link to="/" hash="website-demo" className="button button-dark header-cta">
-              Zie het op jouw website <ArrowUpRight size={15} />
+            <Link to="/aanmelden" className="button button-dark header-cta">
+              Probeer gratis <ArrowUpRight size={15} />
             </Link>
             <button
               className="mobile-toggle"
@@ -57,10 +57,10 @@ export function SectorLanding({ sector }: { sector: SectorKey }) {
               <em>{data.emphasis}</em>
             </h1>
             <p>{data.description}</p>
-            <Link to="/" hash="website-demo" className="button button-dark">
-              Zie het op jouw website <ArrowUpRight size={16} />
+            <Link to="/aanmelden" className="button button-dark">
+              Probeer 14 dagen gratis <ArrowUpRight size={16} />
             </Link>
-            <small>Vul je website-URL in en zie Klerk binnen een minuut op je eigen website. Geen account nodig.</small>
+            <small>Opzeggen kan altijd.</small>
           </div>
           <aside className="sector-conversation" aria-label="Intakegesprek">
             <div className="sector-conversation-header">
@@ -94,12 +94,12 @@ export function SectorLanding({ sector }: { sector: SectorKey }) {
         </section>
         <section className="container">
           <div className="public-pricing-help">
-            <h2>Zie Klerk op jouw website.</h2>
+            <h2>Zet Klerk op jouw website.</h2>
             <p>
-              Begin met je website-URL en zie binnen een minuut hoe Klerk op jouw website werkt.
+              Meld je aan, vul je website-adres in en Klerk leert je bedrijf kennen.
             </p>
-            <Link to="/" hash="website-demo" className="button button-dark">
-              Zie het op jouw website <ArrowUpRight size={16} />
+            <Link to="/aanmelden" className="button button-dark">
+              Probeer 14 dagen gratis <ArrowUpRight size={16} />
             </Link>
             <Link to="/prijzen" className="text-link sector-pricing-link">
               Bekijk de pakketten <ArrowUpRight size={16} />

@@ -57,7 +57,7 @@ export function PricingFaq() {
             Kan ik eerst proberen, wisselen of opzeggen?
             <Plus size={16} />
           </summary>
-          <p>Ja. Je kunt de demo zonder account proberen met je eigen website, je krijgt {trialDays} dagen gratis, en je kunt maandelijks opzeggen of van pakket wisselen.</p>
+          <p>Ja. Je krijgt {trialDays} dagen gratis, en je kunt maandelijks opzeggen of van pakket wisselen.</p>
         </details>
       </div>
     </section>

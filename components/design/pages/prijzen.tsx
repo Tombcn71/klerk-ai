@@ -74,10 +74,10 @@ function PricingPage() {
         </p>
         <PricingFaq />
         <section className="public-pricing-help">
-          <h2>Eerst zien hoe Klerk op jouw website past?</h2>
-          <p>Vul je website-URL in op de startpagina en zie Klerk op je eigen website.</p>
-          <Link to="/" hash="website-demo" className="button button-dark">
-            Zie het op jouw website <ArrowUpRight size={16} />
+          <h2>Klerk op jouw website?</h2>
+          <p>Meld je aan, vul je website-adres in en Klerk leert je bedrijf kennen.</p>
+          <Link to="/aanmelden" className="button button-dark">
+            Probeer 14 dagen gratis <ArrowUpRight size={16} />
           </Link>
         </section>
       </main>

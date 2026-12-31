@@ -20,10 +20,10 @@ function ContactPage() {
             </a>
             .
           </p>
-          <h2>Eerst zelf bekijken?</h2>
-          <p>Vul je website-URL in en zie Klerk binnen een minuut op jouw eigen website.</p>
-          <Link to="/" hash="website-demo" className="button button-dark">
-            Zie het op jouw website <ArrowUpRight size={16} />
+          <h2>Zelf proberen?</h2>
+          <p>Meld je aan, vul je website-adres in en Klerk leert je bedrijf kennen.</p>
+          <Link to="/aanmelden" className="button button-dark">
+            Probeer 14 dagen gratis <ArrowUpRight size={16} />
           </Link>
           <Link to="/prijzen" className="text-link sector-pricing-link">
             Bekijk pakketten en prijsvragen <ArrowUpRight size={15} />

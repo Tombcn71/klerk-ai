@@ -40,7 +40,7 @@ export const en: Dict = {
     send: "Send",
     mic: "Talk to the chat",
     fallback:
-      "On your website Klerk answers anything that is on your site. Enter your website address at the top and see it for yourself.",
+      "On your website Klerk answers anything that is on your site. Try it free for 14 days and see it for yourself.",
     items: [
       {
         question: "What does Klerk do for my business?",
@@ -52,23 +52,23 @@ export const en: Dict = {
       {
         question: "How does it work?",
         answer:
-          "You give your website address, Klerk reads your site and sits on your website. Shall I show you what that looks like?",
+          "You give your website address, Klerk reads your site and sits on your website. Want to try it free for 14 days?",
         result: "Explained",
-        choices: ["See it on your website", "What does it cost?", "Which languages?"],
+        choices: ["Try it free for 14 days", "What does it cost?", "Which languages?"],
       },
       {
         question: "Can I try it first?",
         answer:
-          "Of course, free and without an account. Want to enter your website right away?",
-        result: "Demo ready to try",
-        choices: ["See it on your website", "How does it work?", "What does it cost?"],
+          "Of course, free for 14 days. Cancel anytime. Shall I take you to the sign-up page?",
+        result: "Ready to try",
+        choices: ["Try it free for 14 days", "How does it work?", "What does it cost?"],
       },
       {
         question: "What does it cost?",
         answer:
           `Start ${euro(plans[0]!.monthly)}, Growth ${euro(plans[1]!.monthly)} a month, excl. VAT. ${trialDays} days free. Want to know what is in them?`,
         result: "Plans explained",
-        choices: ["What is in Growth?", "Can I pay yearly?", "See it on your website"],
+        choices: ["What is in Growth?", "Can I pay yearly?", "Try it free for 14 days"],
       },
     ],
   },

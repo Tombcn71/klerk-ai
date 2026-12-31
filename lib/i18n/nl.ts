@@ -38,7 +38,7 @@ export const nl = {
     send: "Verstuur",
     mic: "Praat tegen de chat",
     fallback:
-      "Op jouw website antwoordt Klerk op alles wat op je site staat. Vul bovenaan je website-adres in en zie het zelf.",
+      "Op jouw website antwoordt Klerk op alles wat op je site staat. Probeer het 14 dagen gratis en zie het zelf.",
     items: [
       {
         question: "Wat doet Klerk voor mijn bedrijf?",
@@ -50,23 +50,23 @@ export const nl = {
       {
         question: "Hoe werkt het?",
         answer:
-          "Je geeft je website-adres, Klerk leest je site en staat zo op je website. Zal ik laten zien hoe dat eruitziet?",
+          "Je geeft je website-adres, Klerk leest je site en staat zo op je website. Wil je het 14 dagen gratis proberen?",
         result: "Uitleg gegeven",
-        choices: ["Zie het op jouw website", "Wat kost het?", "Welke talen?"],
+        choices: ["Probeer 14 dagen gratis", "Wat kost het?", "Welke talen?"],
       },
       {
         question: "Kan ik het eerst proberen?",
         answer:
-          "Zeker, gratis en zonder account. Wil je meteen je website invullen?",
-        result: "Demo klaar om te proberen",
-        choices: ["Zie het op jouw website", "Hoe werkt het?", "Wat kost het?"],
+          "Zeker, 14 dagen gratis. Opzeggen kan altijd. Zal ik je naar de aanmeldpagina brengen?",
+        result: "Klaar om te proberen",
+        choices: ["Probeer 14 dagen gratis", "Hoe werkt het?", "Wat kost het?"],
       },
       {
         question: "Wat kost het?",
         answer:
           `Start ${euro(plans[0]!.monthly)}, Groei ${euro(plans[1]!.monthly)} per maand, excl. btw. ${trialDays} dagen gratis. Wil je weten wat erin zit?`,
         result: "Pakketten uitgelegd",
-        choices: ["Wat zit er in Groei?", "Kan ik jaarlijks betalen?", "Zie het op jouw website"],
+        choices: ["Wat zit er in Groei?", "Kan ik jaarlijks betalen?", "Probeer 14 dagen gratis"],
       },
     ],
   },

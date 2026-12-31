@@ -291,14 +291,14 @@ export function DemoChat({
           <button
             onClick={() => openChat()}
             aria-label={labels.open}
-            className="relative flex items-center gap-2.5 overflow-hidden rounded-full bg-(--demo-brand) px-6 py-3.5 font-semibold whitespace-nowrap text-(--demo-on) shadow-[0_16px_34px_-8px_rgba(0,0,0,0.55),0_5px_12px_rgba(0,0,0,0.25)] ring-1 ring-black/10 hover:shadow-[0_20px_40px_-8px_rgba(0,0,0,0.65),0_6px_14px_rgba(0,0,0,0.28)] transition hover:scale-105"
+            className="relative flex max-w-[min(22rem,calc(100vw-2rem))] items-center gap-2.5 overflow-hidden rounded-full bg-(--demo-brand) px-6 py-3.5 font-semibold whitespace-nowrap text-(--demo-on) shadow-[0_16px_34px_-8px_rgba(0,0,0,0.55),0_5px_12px_rgba(0,0,0,0.25)] ring-1 ring-black/10 hover:shadow-[0_20px_40px_-8px_rgba(0,0,0,0.65),0_6px_14px_rgba(0,0,0,0.28)] transition hover:scale-105"
           >
             <span
               aria-hidden
               className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-linear-to-r from-transparent via-white/50 to-transparent motion-reduce:hidden"
             />
-            <Sparkles className="relative size-5" />
-            <span className="relative">{pill}</span>
+            <Sparkles className="relative size-5 shrink-0" />
+            <span className="relative truncate">{pill}</span>
           </button>
         </div>
       </div>
@@ -328,14 +328,14 @@ export function DemoChat({
           <button
             onClick={() => (fresh ? setMobileBubbles((v) => !v) : openChat())}
             aria-label={labels.open}
-            className="animate-in fade-in zoom-in-75 relative flex items-center gap-2.5 overflow-hidden rounded-full bg-(--demo-brand) px-5 py-3.5 font-semibold whitespace-nowrap text-(--demo-on) shadow-[0_16px_34px_-8px_rgba(0,0,0,0.55),0_5px_12px_rgba(0,0,0,0.25)] ring-1 ring-black/10 hover:shadow-[0_20px_40px_-8px_rgba(0,0,0,0.65),0_6px_14px_rgba(0,0,0,0.28)] duration-500 [animation-delay:1000ms] [animation-fill-mode:backwards]"
+            className="animate-in fade-in zoom-in-75 relative flex max-w-[min(22rem,calc(100vw-2rem))] items-center gap-2.5 overflow-hidden rounded-full bg-(--demo-brand) px-5 py-3.5 font-semibold whitespace-nowrap text-(--demo-on) shadow-[0_16px_34px_-8px_rgba(0,0,0,0.55),0_5px_12px_rgba(0,0,0,0.25)] ring-1 ring-black/10 hover:shadow-[0_20px_40px_-8px_rgba(0,0,0,0.65),0_6px_14px_rgba(0,0,0,0.28)] duration-500 [animation-delay:1000ms] [animation-fill-mode:backwards]"
           >
             <span
               aria-hidden
               className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-linear-to-r from-transparent via-white/50 to-transparent motion-reduce:hidden"
             />
-            {mobileBubbles ? <X className="relative size-5" /> : <Sparkles className="relative size-5" />}
-            <span className="relative">{pill}</span>
+            {mobileBubbles ? <X className="relative size-5 shrink-0" /> : <Sparkles className="relative size-5 shrink-0" />}
+            <span className="relative truncate">{pill}</span>
           </button>
         </div>
       </>

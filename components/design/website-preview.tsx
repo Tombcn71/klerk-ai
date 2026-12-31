@@ -81,7 +81,7 @@ export function WebsitePreview({
             onClick={() => setChatOpen(!chatOpen)}
           >
             <Sparkles size={15} />
-            <span>Vraag het Klerk</span>
+            <span>Stel Klerk een vraag</span>
           </button>
         </div>
       </div>

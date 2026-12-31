@@ -44,7 +44,7 @@ const nl = {
     today: "Vandaag",
     greeting: "Hallo! Ik help je graag. Waar kan ik je mee helpen?",
     placeholder: "Typ je vraag…",
-    launcher: "Vraag het Klerk",
+    launcher: "Stel Klerk een vraag",
     credit: "Klerk AI",
     fallback: "Wil je dit op je eigen website zien? Vul bovenaan je website-URL in.",
     questions: [

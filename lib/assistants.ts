@@ -11,7 +11,7 @@ export type Assistant = {
   /** Public key in the script tag; says which assistant to show, nothing more. */
   key: string;
   siteUrl: string;
-  /** Name shown on the button ("Vraag het {name}"); empty means Klerk. */
+  /** Name shown on the button ("Stel {name} een vraag"); empty means Klerk. */
   assistantName: string;
   position: Position;
   /** One line per service: "Jaarrekening eenmanszaak: € 450". Added to what Klerk knows. */

@@ -440,7 +440,7 @@ export function ConnectSetup({ initial }: { initial: AssistantView | null }) {
                 Opslaan
               </button>
             </div>
-            <small>De knop zegt: &ldquo;Vraag het {name.trim() || "Klerk"}&rdquo;.</small>
+            <small>De knop zegt: &ldquo;Stel {name.trim() || "Klerk"} een vraag&rdquo;.</small>
           </div>
         </div>
       </article>

@@ -22,7 +22,6 @@ import { PlatformMarquee } from "./platform-marquee";
 import { homeCopy, sectorHref } from "@/lib/i18n/home";
 import { ChatWidget } from "@/components/landing/chat-widget";
 import { getDictionary } from "@/lib/i18n";
-import { HeroActions } from "./hero-actions";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 import { localePath } from "@/lib/i18n/path";
@@ -51,7 +50,11 @@ export function HomePage({ lang }: { lang: Locale }) {
                 {c.hero.titleB} <span><em>{c.hero.titleC}</em></span>
               </h1>
               <p className="hero-description">{c.hero.body}</p>
-              <HeroActions copy={c.hero} lang={lang} />
+              <div className="hero-actions">
+                <Link className="button button-dark" href={localePath(lang, "/aanmelden")}>
+                  {c.hero.tryButton} <ArrowUpRight size={18} />
+                </Link>
+              </div>
               <div className="trial-note">
                 <Check size={13} />
                 {c.hero.note}

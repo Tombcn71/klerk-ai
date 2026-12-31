@@ -38,6 +38,9 @@ function PricingPage() {
               Vragen
             </Link>
             <MenuLogin lang={lang} login="Inloggen" />
+            <Link to="/aanmelden" className="button button-dark menu-cta">
+              Probeer gratis <ArrowUpRight size={15} />
+            </Link>
           </nav>
           <div className="header-actions">
             <AuthActions lang={lang} login="Inloggen" />

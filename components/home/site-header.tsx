@@ -34,6 +34,9 @@ export function SiteHeader({ copy, lang }: { copy: HomeCopy; lang: Locale }) {
             {copy.contact}
           </Link>
           <MenuLogin lang={lang} login={copy.login} />
+          <Link className="button button-dark menu-cta" href={localePath(lang, "/aanmelden")} onClick={close}>
+            {copy.tryFree} <ArrowUpRight size={15} />
+          </Link>
         </nav>
         <div className="header-actions">
           <AuthActions lang={lang} login={copy.login} />

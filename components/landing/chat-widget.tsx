@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Mic, SendHorizontal, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -26,8 +26,6 @@ type Recognition = {
 type RecognitionCtor = new () => Recognition;
 
 const TYPE_SPEED = 18;
-/** Window event that opens the chat. */
-export const OPEN_CHAT = "klerk:open-chat";
 
 function getRecognition(): RecognitionCtor | undefined {
   if (typeof window === "undefined") return undefined;
@@ -197,13 +195,11 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
     if (question) setQueued(question);
   }
 
-  // Any button on the page can open the chat (see hero-actions.tsx).
-  const onOpenRequest = useEffectEvent(() => openChat());
-  useEffect(() => {
-    const listener = () => onOpenRequest();
-    window.addEventListener(OPEN_CHAT, listener);
-    return () => window.removeEventListener(OPEN_CHAT, listener);
-  }, []);
+  /** The floating button: first the example questions, and with those on screen the chat itself. */
+  function launch() {
+    if (mobileSuggest) openChat();
+    else setMobileSuggest(true);
+  }
 
   function chooseChip(item: Item) {
     if (messages.length === 0 && pending) {
@@ -284,7 +280,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
       {!open && (
         <>
           <button
-            onClick={() => setMobileSuggest((v) => !v)}
+            onClick={launch}
             aria-label={w.open}
             aria-expanded={mobileSuggest}
             className={cn(
@@ -299,7 +295,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
             <span className="relative">{w.pill}</span>
           </button>
           <button
-            onClick={() => setMobileSuggest((v) => !v)}
+            onClick={launch}
             className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2.5 overflow-hidden rounded-full bg-primary px-6 py-3.5 font-semibold whitespace-nowrap text-primary-foreground shadow-[0_16px_34px_-8px_rgba(12,60,50,0.6),0_5px_12px_rgba(12,60,50,0.28)] ring-1 ring-black/10 hover:shadow-[0_20px_40px_-8px_rgba(12,60,50,0.7),0_6px_14px_rgba(12,60,50,0.3)] md:hidden"
           >
             <span

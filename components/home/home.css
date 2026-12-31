@@ -131,7 +131,8 @@
     color: var(--muted-foreground);
     transition: color 0.15s;
   }
-  .main-nav .menu-login {
+  .main-nav .menu-login,
+  .main-nav .menu-cta {
     display: none;
   }
   .main-nav a:hover {
@@ -1493,11 +1494,15 @@
     .header-actions {
       gap: 12px;
     }
+    /* On a phone the button moves from the header into the menu. */
     .header-cta {
-      min-height: 36px;
-      padding-inline: 12px;
-      gap: 10px;
-      font-size: 14px;
+      display: none;
+    }
+    .main-nav .menu-cta {
+      display: inline-flex;
+      align-self: stretch;
+      justify-content: center;
+      color: var(--cta-foreground);
     }
     .hero {
       padding-top: 45px;
@@ -5444,9 +5449,7 @@
     line-height: 1.75;
   }
   .hero-centered .hero-actions {
-    flex-wrap: wrap;
     justify-content: center;
-    gap: 14px;
   }
   .hero-centered .hero-actions .button {
     min-height: 58px;
@@ -5454,10 +5457,6 @@
     gap: 12px;
     border-radius: 999px;
     font-size: 17px;
-    cursor: pointer;
-  }
-  .hero-centered .hero-actions .button-outline:hover {
-    border-color: var(--primary);
   }
   @media (max-width: 560px) {
     .hero-centered .hero-actions .button {

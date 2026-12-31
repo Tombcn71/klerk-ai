@@ -54,6 +54,9 @@ export function PublicSupport({
             <NavSectors />
             <Link to="/prijzen">Prijzen</Link>
             <Link to="/contact">Contact</Link>
+            <Link to="/aanmelden" className="button button-dark menu-cta">
+              Probeer gratis <ArrowUpRight size={15} />
+            </Link>
           </nav>
           <div className="header-actions">
             <Link to="/aanmelden" className="button button-dark header-cta">

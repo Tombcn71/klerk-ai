@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Mic, SendHorizontal, Sparkles, X } from "lucide-react";
+import { CheckCircle2, Mic, RotateCcw, SendHorizontal, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { homeCopy } from "@/lib/i18n/home";
 import { pricingKnowledge } from "@/lib/pricing";
@@ -57,7 +57,6 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
   // Follow-up options under the last answer (tap to continue the conversation).
   const [choices, setChoices] = useState<string[]>([]);
   const [chars, setChars] = useState(0);
-  const [queued, setQueued] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [listening, setListening] = useState(false);
   const canListen = useSyncExternalStore(
@@ -69,6 +68,8 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const recognition = useRef<Recognition | null>(null);
+  // Goes up when the visitor starts over, so an answer still on its way is dropped.
+  const conversation = useRef(0);
 
   useEffect(() => {
     if (micHint !== "on") return;
@@ -94,18 +95,13 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
       setChoices(pending.choices ?? []);
       setPending(null);
       setChars(0);
-      // A bubble was clicked while the greeting was still being typed: ask it right after.
-      if (queued) {
-        setQueued(null);
-        ask(queued);
-      }
     }, 150);
     return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pending, chars]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: "end" });
+    // The opening stays in view from the top; only a running conversation scrolls along.
+    if (messages.length > 0) bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages, thinking, chars, open]);
 
   // Everything Klerk AI's assistant may talk about: the copy of the page itself.
@@ -126,6 +122,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
   }
 
   const c0 = homeCopy[lang];
+  const otherLabel = w.other.replace("…", "");
 
   function ask(question: string) {
     const match = w.items.find((i: Item) => i.question.toLowerCase() === question.trim().toLowerCase());
@@ -143,6 +140,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
       return;
     }
     // Anything typed or spoken gets a real answer.
+    const current = conversation.current;
     void (async () => {
       let text = t.demo.chat.error;
       let next: string[] = [];
@@ -160,11 +158,15 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
         if (res.ok) {
           const json = (await res.json()) as { text?: string; choices?: string[] };
           text = json.text || text;
-          next = Array.isArray(json.choices) ? json.choices : [];
+          // "Something else" has its own button already.
+          next = (Array.isArray(json.choices) ? json.choices : []).filter(
+            (c) => c.replace(/[….]+$/, "").trim().toLowerCase() !== otherLabel.toLowerCase(),
+          );
         }
       } catch {
         // keep the friendly error text
       }
+      if (current !== conversation.current) return;
       setThinking(false);
       setChars(0);
       setPending({ text, choices: next });
@@ -189,10 +191,24 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
       if (question && !thinking && !pending) ask(question);
       return;
     }
-    // First open: the greeting is typed out; a clicked bubble is asked right after it.
+    if (question) ask(question);
+  }
+
+  /** Back to the opening, with an empty conversation. */
+  function restart() {
+    conversation.current += 1;
+    clearTimeout(timer.current);
+    if (recognition.current) {
+      recognition.current.onend = null;
+      recognition.current.stop();
+    }
+    setListening(false);
+    setMessages([]);
+    setChoices([]);
+    setThinking(false);
+    setPending(null);
     setChars(0);
-    setPending({ text: w.greeting });
-    if (question) setQueued(question);
+    setInput("");
   }
 
   /** The floating button: first the example questions, and with those on screen the chat itself. */
@@ -201,15 +217,11 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
     else setMobileSuggest(true);
   }
 
-  function chooseChip(item: Item) {
-    if (messages.length === 0 && pending) {
-      // Greeting still typing: show it in full and go straight to the question.
-      setPending(null);
-      setChars(0);
-      setQueued(null);
-      setMessages([{ role: "assistant", text: w.greeting }]);
-    }
-    ask(item.question);
+  /** "Something else": Klerk visibly invites the visitor to type, with the cursor already in the field. */
+  function somethingElse() {
+    setMessages((m) => [...m, { role: "user", text: otherLabel }, { role: "assistant", text: w.otherReply }]);
+    setChoices([]);
+    inputRef.current?.focus();
   }
 
   function submit(text = input) {
@@ -310,7 +322,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
 
       {open && (
         <div className="fixed inset-0 z-50 flex h-dvh flex-col overflow-hidden bg-card text-card-foreground md:inset-auto md:bottom-4 md:right-4 md:h-[34rem] md:w-96 md:rounded-3xl md:border md:shadow-2xl md:shadow-black/20">
-          <div className="relative flex items-center gap-4 overflow-hidden bg-primary px-5 py-4 text-primary-foreground">
+          <div className="relative flex items-center gap-3 overflow-hidden bg-primary py-4 pr-3 pl-5 text-primary-foreground">
             <span
               aria-hidden
               className="pointer-events-none absolute inset-y-0 left-0 w-1/4 animate-shimmer bg-linear-to-r from-transparent via-white/25 to-transparent motion-reduce:hidden"
@@ -319,24 +331,39 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
               <Sparkles className="size-5" />
             </div>
             <div className="relative flex-1">
-              <p className="text-sm font-bold tracking-widest uppercase">{w.title}</p>
+              <p className="text-sm font-bold tracking-wide whitespace-nowrap uppercase">{w.title}</p>
               <p className="text-xs text-white/80">{w.subtitle}</p>
             </div>
-            <button
-              onClick={() => setOpen(false)}
-              aria-label={w.close}
-              className="relative rounded-full p-1.5 text-white/90 hover:bg-white/15"
-            >
-              <X className="size-5" />
-            </button>
+            <div className="relative flex shrink-0">
+              {/* Keeps its place while hidden, so the header does not shift. */}
+              <button
+                onClick={restart}
+                aria-label={w.restart}
+                title={w.restart}
+                className={cn("rounded-full p-1.5 text-white/90 hover:bg-white/15", messages.length === 0 && "invisible")}
+              >
+                <RotateCcw className="size-5" />
+              </button>
+              <button
+                onClick={() => setOpen(false)}
+                aria-label={w.close}
+                className="rounded-full p-1.5 text-white/90 hover:bg-white/15"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
           </div>
 
           <div className="flex flex-1 flex-col gap-3 overflow-y-auto bg-white px-5 py-5 text-[0.95rem]">
+            <div className="pb-1 text-ink">
+              <p>{w.greeting}</p>
+              <p>{w.greetingQuestion}</p>
+            </div>
             {messages.map((m, i) => (
               <div key={i} className={cn("flex flex-col gap-2", m.role === "user" && "items-end")}>
                 <div
                   className={cn(
-                    "max-w-[88%] rounded-2xl px-4 py-2.5",
+                    "max-w-[88%] rounded-2xl px-4 py-2.5 whitespace-pre-line",
                     m.role === "user" ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm bg-[#eef1f1]",
                   )}
                 >
@@ -362,25 +389,26 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
               </div>
             )}
             {pending && (
-              <div className="max-w-[88%] rounded-2xl rounded-bl-sm bg-[#eef1f1] px-4 py-2.5">
-                {pending.text.slice(0, chars)}
+              <div className="max-w-[88%] rounded-2xl rounded-bl-sm bg-[#eef1f1] px-4 py-2.5 whitespace-pre-line">
+                {/* Never show half an emoji. */}
+                {pending.text.slice(0, chars).replace(/[\uD800-\uDBFF]$/, "")}
                 <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-blink bg-foreground" />
               </div>
             )}
-            {!messages.some((m) => m.role === "user") && !thinking && !pending && !queued && (
-              <div className="flex flex-wrap gap-2">
+            {messages.length === 0 && (
+              <div className="flex flex-col items-start gap-2">
                 {w.items.map((item: Item) => (
                   <button
                     key={item.question}
-                    onClick={() => chooseChip(item)}
-                    className="animate-in fade-in slide-in-from-bottom-1 rounded-full bg-white px-3.5 py-1.5 text-sm text-ink shadow-sm ring-1 ring-black/5 transition hover:bg-brand-soft"
+                    onClick={() => ask(item.question)}
+                    className="rounded-full bg-white px-4 py-2 text-left text-sm text-ink shadow-sm ring-1 ring-black/5 transition hover:bg-brand-soft"
                   >
                     {item.question}
                   </button>
                 ))}
                 <button
-                  onClick={() => inputRef.current?.focus()}
-                  className="animate-in fade-in slide-in-from-bottom-1 rounded-full border border-dashed border-foreground/30 px-3.5 py-1.5 text-sm text-muted-foreground transition hover:border-foreground/50 hover:text-foreground"
+                  onClick={somethingElse}
+                  className="rounded-full border border-dashed border-foreground/30 px-4 py-2 text-sm text-muted-foreground transition hover:border-foreground/50 hover:text-foreground"
                 >
                   {w.other}
                 </button>
@@ -401,7 +429,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
                   </button>
                 ))}
                 <button
-                  onClick={() => inputRef.current?.focus()}
+                  onClick={somethingElse}
                   className="animate-in fade-in slide-in-from-bottom-1 rounded-full border border-dashed border-foreground/30 px-3.5 py-1.5 text-sm text-muted-foreground transition hover:border-foreground/50 hover:text-foreground"
                 >
                   {w.other}
@@ -418,7 +446,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
             }}
             className="flex items-center gap-2 border-t px-3 py-3"
           >
-            <div className="flex min-h-11 flex-1 items-center gap-2 rounded-full border bg-background px-4">
+            <div className="flex min-h-11 flex-1 items-center gap-2 rounded-full border bg-background px-4 transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
               <input
                 ref={inputRef}
                 value={input}

@@ -28,9 +28,12 @@ export const nl = {
   widget: {
     title: "De slimme AI-assistent",
     subtitle: "Antwoordt direct, plant afspraken, vangt nieuwe klanten op",
-    greeting: "Hoi! Ik ben de assistent van Klerk AI. Waarmee kan ik helpen?",
+    greeting: "Hoi 👋 Ik ben Klerk",
+    greetingQuestion: "Waar kan ik je mee helpen?",
+    restart: "Opnieuw beginnen",
     pill: "Stel Klerk een vraag",
     other: "Iets anders…",
+    otherReply: "Vertel het me gerust, je kunt het hieronder typen.",
     placeholder: "Typ of tik op de microfoon…",
     listening: "Ik luister…",
     close: "Sluiten",
@@ -43,14 +46,14 @@ export const nl = {
       {
         question: "Wat doet Klerk voor mijn bedrijf?",
         answer:
-          "Klerk beantwoordt vragen van je bezoekers, plant afspraken en vangt aanvragen op, ook 's avonds. Voor wat voor bedrijf zoek je een assistent?",
+          "Ik beantwoord vragen van je bezoekers en plan afspraken in je agenda, ook 's avonds. Wat voor bedrijf heb je?",
         result: "Vraag beantwoord",
         choices: ["Administratiekantoor", "Adviesbureau", "Opleidingsinstituut", "Makelaar"],
       },
       {
         question: "Hoe werkt het?",
         answer:
-          "Je geeft je website-adres, Klerk leest je site en staat zo op je website. Wil je het 14 dagen gratis proberen?",
+          "Je geeft je website-adres, ik lees je site en sta zo op je website. Wil je het 14 dagen gratis proberen?",
         result: "Uitleg gegeven",
         choices: ["Probeer 14 dagen gratis", "Wat kost het?", "Welke talen?"],
       },

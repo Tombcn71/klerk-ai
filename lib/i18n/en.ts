@@ -29,10 +29,12 @@ export const en: Dict = {
   widget: {
     title: "The smart AI assistant",
     subtitle: "Answers instantly, books appointments, wins new clients",
-    greeting:
-      "Hi! I'm the Klerk AI assistant. How can I help?",
+    greeting: "Hi 👋 I'm Klerk",
+    greetingQuestion: "How can I help you?",
+    restart: "Start over",
     pill: "Ask Klerk",
     other: "Something else…",
+    otherReply: "Go ahead, just type it below.",
     placeholder: "Type or tap the mic…",
     listening: "Listening…",
     close: "Close",

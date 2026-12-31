@@ -341,7 +341,7 @@ export async function answer(
         if (startMs !== null && startMs > Date.now() && calendar) {
           const minutes = Math.min(240, Math.max(15, Number(input.duration_minutes) || calendar.settings.minutes));
           try {
-            booked = await book(calendar.userId, {
+            booked = await book(calendar.officeId, {
               title: `${String(input.name ?? "Klant")}: afspraak via Klerk`,
               start: new Date(startMs).toISOString(),
               end: new Date(startMs + minutes * 60000).toISOString(),
@@ -373,7 +373,7 @@ export async function answer(
           notifyTo,
           customerNote: forCustomer || undefined,
           inCalendar: booked === "booked",
-          ownerId: calendar?.userId ?? ownerId,
+          ownerId: calendar?.officeId ?? ownerId,
           appointmentStart: startMs !== null && startMs > Date.now() && booked !== "failed" ? new Date(startMs) : undefined,
         });
         // On a real website the card only appears for an appointment that is really in the calendar; a demo shows it as an example.

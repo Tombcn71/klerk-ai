@@ -4,7 +4,7 @@ import { NavSectors } from "./nav-sectors";
 import { SectorChatDemo } from "./sector-chat-demo";
 import { SupportLinks } from "./public-support";
 import { Link, useLang } from "./link";
-import { AuthActions } from "@/components/home/auth-actions";
+import { AuthActions, MenuLogin } from "@/components/home/auth-actions";
 import { ArrowUpRight, Check, MessageSquare, Menu, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 
@@ -29,6 +29,7 @@ export function SectorLanding({ sector }: { sector: SectorKey }) {
             <NavSectors />
             <Link to="/prijzen">Prijzen</Link>
             <Link to="/contact">Contact</Link>
+            <MenuLogin lang={lang} login="Inloggen" />
           </nav>
           <div className="header-actions">
             <AuthActions lang={lang} login="Inloggen" />

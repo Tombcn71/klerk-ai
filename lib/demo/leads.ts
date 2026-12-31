@@ -18,7 +18,7 @@ export type LeadInput = {
   notifyTo?: string;
   /** The appointment is already in the owner's calendar. */
   inCalendar?: boolean;
-  /** The owner (Clerk user) this request belongs to; with it the request always lands in their dashboard. */
+  /** The office this request belongs to; with it the request always lands in their dashboard. */
   ownerId?: string;
   /** UTC start of the agreed appointment. */
   appointmentStart?: Date;

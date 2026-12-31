@@ -11,7 +11,7 @@ async function Embed({ params, searchParams }: { params: PageProps<"/embed/[key]
   const assistant = await getAssistantByKey(key);
   if (!assistant) return null;
   // The widget only shows while the owner's trial or subscription is running.
-  if (!hasAccess(await getAccount(assistant.userId))) return null;
+  if (!hasAccess(await getAccount(assistant.officeId))) return null;
 
   // The script tag can choose the corner (data-position); otherwise the dashboard setting counts.
   const p = one(q.p);

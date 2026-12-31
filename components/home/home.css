@@ -131,6 +131,9 @@
     color: var(--muted-foreground);
     transition: color 0.15s;
   }
+  .main-nav .menu-login {
+    display: none;
+  }
   .main-nav a:hover {
     color: var(--primary);
   }
@@ -1402,6 +1405,9 @@
     .login-button {
       display: none;
     }
+    .main-nav .menu-login {
+      display: flex;
+    }
     .hero-grid {
       gap: 30px;
     }
@@ -1858,10 +1864,80 @@
   .account-legal a {
     text-decoration: underline;
   }
-  .account-single .account-clerk {
+  .login-card {
+    display: grid;
+    gap: 12px;
+    margin-block: 26px 22px;
+    text-align: left;
+  }
+  .login-card .button {
+    width: 100%;
+    gap: 12px;
+    cursor: pointer;
+  }
+  .login-card .button:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .login-card form {
+    display: grid;
+    gap: 16px;
+  }
+  .login-card .field-label {
+    margin: 0;
+    font-size: 15px;
+  }
+  .login-card .field-label input {
+    background: var(--card);
+    font-size: 16px;
+  }
+  .login-card .field-label small {
+    font-weight: 400;
+    font-size: 14px;
+    color: var(--muted-foreground);
+  }
+  .login-or {
     display: flex;
-    justify-content: center;
-    margin-block: 22px 0;
+    align-items: center;
+    gap: 14px;
+    margin: 4px 0;
+    font-size: 14px;
+    color: var(--muted-foreground);
+  }
+  .login-or::before,
+  .login-or::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--border);
+  }
+  .login-error {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--destructive);
+  }
+  .login-forgot {
+    justify-self: center;
+    font-size: 15px;
+    text-decoration: underline;
+  }
+  .account-switch {
+    margin: 18px 0 14px;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .account-switch a,
+  .account-switch button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .colleague-form {
+    margin-top: 14px;
   }
   /* Dashboard setup: website in, one line out. */
   .setup-stack {
@@ -2306,37 +2382,60 @@
     margin-top: 15px;
     color: var(--primary);
   }
+  .sidebar-account {
+    position: relative;
+    margin-top: auto;
+    margin-bottom: 38px;
+  }
   .sidebar-profile {
     display: flex;
     align-items: center;
-    gap: 9px;
-    border-top: 1px solid var(--border);
-    margin-top: auto;
-    margin-bottom: 38px;
-    padding: 17px 5px 0;
-  }
-  .sidebar-profile {
-    position: relative;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 10px 12px;
     background: var(--background);
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
   }
-  .sidebar-profile .cl-userButtonBox,
-  .sidebar-profile .cl-userButtonTrigger {
+  .sidebar-menu {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 1;
+    inset: auto 0 calc(100% + 8px);
+    display: grid;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    box-shadow: 0 8px 24px var(--shadow);
   }
-  .sidebar-profile .cl-userButtonTrigger {
-    justify-content: flex-start;
-    padding-left: 12px;
+  .sidebar-menu > a,
+  .sidebar-menu > button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: inherit;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sidebar-menu > a:hover,
+  .sidebar-menu > button:hover {
+    background: var(--muted);
   }
   .sidebar-profile-label {
-    margin-left: 44px;
-    pointer-events: none;
+    flex: 1;
+    min-width: 0;
+  }
+  .sidebar-profile-label > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .sidebar-profile strong {
     font-size: 14px;

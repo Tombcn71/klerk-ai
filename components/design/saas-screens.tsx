@@ -46,7 +46,7 @@ export function SaasScreen({
         <h1>{info.title}</h1>
         <p>{info.subtitle}</p>
       </header>
-      {screen === "train" ? <TrainSetup initial={assistant ?? null} /> : screen === "connect" ? <ConnectSetup initial={assistant ?? null} /> : <Billing {...billing} />}
+      {screen === "train" ? <TrainSetup initial={assistant ?? null} /> : screen === "connect" ? <ConnectSetup key={assistant?.key ?? "untrained"} initial={assistant ?? null} /> : <Billing {...billing} />}
     </div>
   );
 }

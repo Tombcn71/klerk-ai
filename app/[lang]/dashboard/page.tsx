@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { requireOffice } from "@/lib/auth/session";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/components/design/link";
 import { RequestCard, Stat, Status, type Step } from "@/components/design/dashboard-views";
-import { getAssistantForUser } from "@/lib/assistants";
+import { getAssistantForOffice } from "@/lib/assistants";
 import { getAccount, hasAccess } from "@/lib/billing/accounts";
 import { getConnection } from "@/lib/calendar/store";
 import { monthCounts, requestsFor } from "@/lib/requests";
@@ -18,15 +18,13 @@ export const metadata: Metadata = {
 const daysLeft = (d: Date | null) => (d ? Math.max(0, Math.ceil((d.getTime() - Date.now()) / 86400000)) : 0);
 
 async function Overview() {
-  const { userId } = await auth();
-  if (!userId) return null;
-  const [user, account, assistant, calendar, counts, latest] = await Promise.all([
-    currentUser(),
-    getAccount(userId),
-    getAssistantForUser(userId),
-    getConnection(userId),
-    monthCounts(userId),
-    requestsFor(userId, 5),
+  const { officeId, name: fullName } = await requireOffice();
+  const [account, assistant, calendar, counts, latest] = await Promise.all([
+    getAccount(officeId),
+    getAssistantForOffice(officeId),
+    getConnection(officeId),
+    monthCounts(officeId),
+    requestsFor(officeId, 5),
   ]);
   const subscribed = hasAccess(account);
   const steps: Step[] = [
@@ -36,7 +34,7 @@ async function Overview() {
     { label: "Je agenda is niet gekoppeld", hint: "Dan komen afspraken vanzelf in je agenda.", done: Boolean(calendar), to: "/dashboard/assistent" },
   ];
   const ready = steps.every((s) => s.done);
-  const name = user?.firstName;
+  const name = fullName.trim().split(/\s+/)[0];
   return (
     <div className="dash">
       <header className="dash-head">

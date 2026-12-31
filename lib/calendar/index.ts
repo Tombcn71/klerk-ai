@@ -52,8 +52,8 @@ export async function freeSlots(c: CalendarConnection, now = new Date(), days = 
 }
 
 /** Puts the appointment in the owner's calendar if the time is still free. */
-export async function book(userId: string, event: NewEvent): Promise<"booked" | "taken" | "none"> {
-  const c = await getConnection(userId);
+export async function book(officeId: string, event: NewEvent): Promise<"booked" | "taken" | "none"> {
+  const c = await getConnection(officeId);
   if (!c || c.settings.mode !== "direct") return "none";
   const start = Date.parse(event.start);
   const end = Date.parse(event.end);

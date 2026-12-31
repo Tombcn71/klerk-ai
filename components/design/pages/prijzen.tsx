@@ -4,7 +4,7 @@ import { NavSectors } from "@/components/design/nav-sectors";
 import { PricingFaq } from "@/components/design/pricing-faq";
 import { SupportLinks } from "@/components/design/public-support";
 import { Link, useLang } from "@/components/design/link";
-import { AuthActions } from "@/components/home/auth-actions";
+import { AuthActions, MenuLogin } from "@/components/home/auth-actions";
 import { useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Billing } from "@/components/design/saas-screens";
@@ -37,10 +37,11 @@ function PricingPage() {
             <Link to="/" hash="vragen">
               Vragen
             </Link>
+            <MenuLogin lang={lang} login="Inloggen" />
           </nav>
           <div className="header-actions">
             <AuthActions lang={lang} login="Inloggen" />
-            <Link to="/" hash="website-demo" className="button button-dark header-cta">
+            <Link to="/aanmelden" className="button button-dark header-cta">
               Probeer gratis <ArrowUpRight size={15} />
             </Link>
             <button
@@ -92,7 +93,7 @@ function PricingPage() {
           </p>
           <Link to="/">Startpagina</Link>
           <Link to="/prijzen">Prijzen</Link>
-          <Link to="/" hash="website-demo">Probeer gratis</Link>
+          <Link to="/aanmelden">Probeer gratis</Link>
         </div>
         <SupportLinks />
       </footer>

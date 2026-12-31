@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { auth } from "@clerk/nextjs/server";
+import { requireOffice } from "@/lib/auth/session";
 import { Page } from "@/components/design/pages/dashboard-train";
-import { getAssistantForUser } from "@/lib/assistants";
+import { getAssistantForOffice } from "@/lib/assistants";
 
 export const metadata: Metadata = {
   title: "Train Klerk AI — Klerk AI",
@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 };
 
 async function Setup() {
-  const { userId } = await auth();
-  const a = userId ? await getAssistantForUser(userId) : null;
+  const { officeId } = await requireOffice();
+  const a = await getAssistantForOffice(officeId);
   return (
     <Page
       assistant={

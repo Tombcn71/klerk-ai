@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { viewer } from "@/lib/auth/session";
 import { getAccount, hasAccess, saveCustomer } from "@/lib/billing/accounts";
 import { isInterval, isPlan, lookupKey, siteUrl, stripe } from "@/lib/billing/stripe";
 import { trialDays } from "@/lib/pricing";
 
-/** Starts the Stripe Checkout (14 days free) for the signed-in user and returns its address. */
+/** Starts the Stripe Checkout (14 days free) for the office and returns its address. */
 export async function POST(request: Request) {
-  const { userId } = await auth();
-  if (!userId) return NextResponse.json({ error: "auth" }, { status: 401 });
+  const who = await viewer();
+  const officeId = who?.officeId;
+  if (!officeId) return NextResponse.json({ error: "auth" }, { status: 401 });
+  if (who.role !== "owner") return NextResponse.json({ error: "owner" }, { status: 403 });
   const s = stripe();
   if (!s) return NextResponse.json({ error: "not-configured" }, { status: 503 });
 
@@ -16,7 +18,7 @@ export async function POST(request: Request) {
   const lang = body?.lang === "en" ? "en" : "nl";
   const prefix = lang === "en" ? "/en" : "";
 
-  const account = await getAccount(userId);
+  const account = await getAccount(officeId);
   // Someone with a running subscription changes plan in the Stripe portal, not through a second checkout.
   if (hasAccess(account)) return NextResponse.json({ error: "has-subscription" }, { status: 409 });
 
@@ -26,14 +28,13 @@ export async function POST(request: Request) {
 
   let customerId = account?.customerId ?? null;
   if (!customerId) {
-    const user = await currentUser();
     const customer = await s.customers.create({
-      email: user?.primaryEmailAddress?.emailAddress,
-      name: [user?.firstName, user?.lastName].filter(Boolean).join(" ") || undefined,
-      metadata: { clerk_user_id: userId },
+      email: who.email,
+      name: who.name || undefined,
+      metadata: { office_id: officeId },
     });
     customerId = customer.id;
-    await saveCustomer(userId, customerId);
+    await saveCustomer(officeId, customerId);
   }
 
   const base = siteUrl(request);
@@ -41,8 +42,8 @@ export async function POST(request: Request) {
     mode: "subscription",
     customer: customerId,
     line_items: [{ price: price.id, quantity: 1 }],
-    subscription_data: { trial_period_days: trialDays, metadata: { clerk_user_id: userId } },
-    client_reference_id: userId,
+    subscription_data: { trial_period_days: trialDays, metadata: { office_id: officeId } },
+    client_reference_id: officeId,
     locale: lang,
     allow_promotion_codes: true,
     billing_address_collection: "required",

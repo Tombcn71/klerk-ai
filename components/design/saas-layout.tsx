@@ -1,14 +1,12 @@
 "use client";
 
-import { Link, useLang } from "./link";
-import { localePath } from "@/lib/i18n/path";
+import { Link } from "./link";
+import { authClient } from "@/lib/auth/client";
 import { Toaster } from "./toast";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { Suspense } from "react";
-import { UserButton } from "@clerk/nextjs";
-import { CalendarCheck, CreditCard, ChevronUp, Globe2, LayoutDashboard, Menu, MessageSquare, Sparkles, X } from "lucide-react";
+import { CalendarCheck, CreditCard, ChevronUp, Globe2, LogOut, LayoutDashboard, Menu, MessageSquare, Sparkles, Users, X } from "lucide-react";
 
 const navigation = [
   { to: "/dashboard", name: "Overzicht", icon: LayoutDashboard },
@@ -20,7 +18,6 @@ const navigation = [
 export function SaasLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname().replace(/^\/(nl|en)/, "").replace(/\/$/, "") || "/dashboard";
   const [open, setOpen] = useState(false);
-  const lang = useLang();
   return (
     <div className="saas-app">
       <aside className={`saas-sidebar ${open ? "sidebar-open" : ""}`}>
@@ -42,22 +39,7 @@ export function SaasLayout({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && (
-          <Suspense>
-            <div className="sidebar-profile">
-              <UserButton>
-                <UserButton.MenuItems>
-                  <UserButton.Link label="Abonnement" labelIcon={<CreditCard size={16} />} href={localePath(lang as "nl" | "en", "/dashboard/abonnement")} />
-                </UserButton.MenuItems>
-              </UserButton>
-              <span className="sidebar-profile-label" aria-hidden="true">
-                <strong>Account</strong>
-                <small>Abonnement en uitloggen</small>
-              </span>
-              <ChevronUp size={18} aria-hidden="true" />
-            </div>
-          </Suspense>
-        )}
+        <Profile onNavigate={() => setOpen(false)} />
       </aside>
       {open && <button className="sidebar-backdrop" aria-label="Navigatie sluiten" onClick={() => setOpen(false)} />}
       <div className="saas-main">
@@ -69,6 +51,48 @@ export function SaasLayout({ children }: { children: ReactNode }) {
         <div className="saas-content">{children}</div>
       </div>
       <Toaster />
+    </div>
+  );
+}
+
+/** Who is signed in, with colleagues, subscription and signing out behind it. */
+function Profile({ onNavigate }: { onNavigate: () => void }) {
+  const { data } = authClient.useSession();
+  const [open, setOpen] = useState(false);
+  const name = data?.user.name || "Account";
+  const close = () => {
+    setOpen(false);
+    onNavigate();
+  };
+  async function signOut() {
+    await authClient.signOut();
+    window.location.assign("/");
+  }
+  return (
+    <div className="sidebar-account" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+      {open && (
+        <div className="sidebar-menu" id="account-menu">
+          <Link to="/dashboard/collegas" onClick={close}>
+            <Users size={16} /> Collega&apos;s
+          </Link>
+          <Link to="/dashboard/abonnement" onClick={close}>
+            <CreditCard size={16} /> Abonnement
+          </Link>
+          <button type="button" onClick={signOut}>
+            <LogOut size={16} /> Uitloggen
+          </button>
+        </div>
+      )}
+      <button type="button" className="sidebar-profile" aria-expanded={open} aria-controls="account-menu" onClick={() => setOpen(!open)}>
+        <span className="profile-avatar" aria-hidden="true">
+          {name.charAt(0).toUpperCase()}
+        </span>
+        <span className="sidebar-profile-label">
+          <strong>{name}</strong>
+          <small>{data?.user.email ?? "Abonnement en uitloggen"}</small>
+        </span>
+        <ChevronUp size={18} aria-hidden="true" />
+      </button>
     </div>
   );
 }

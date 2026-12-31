@@ -31,8 +31,8 @@ export async function POST(request: Request) {
     assistant = owned.assistantName;
     knowledge = (await knowledgeFor(owned)).slice(0, 60000);
     notifyTo = owned.notifyEmail || undefined;
-    calendar = await getConnection(owned.userId);
-    ownerId = owned.userId;
+    calendar = await getConnection(owned.officeId);
+    ownerId = owned.officeId;
   }
   const raw = Array.isArray(body?.messages) ? body.messages.slice(-30) : [];
   const turns: ChatTurn[] = raw

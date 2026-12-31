@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Check, Copy, FileText, Globe2, Loader2, Sparkles, Trash2, Upload } from "lucide-react";
 import { Link } from "./link";
 import { CalendarSetup } from "./calendar-setup";
@@ -40,6 +41,7 @@ type DocFile = { id: string; name: string; chars: number };
 
 /** Train Klerk AI: the website, the prices, the documents. */
 export function TrainSetup({ initial }: { initial: AssistantView | null }) {
+  const router = useRouter();
   const [assistant, setAssistant] = useState<AssistantView | null>(initial);
   const [url, setUrl] = useState(initial?.siteUrl ?? "");
   const [reading, setReading] = useState<"idle" | "reading" | "failed">("idle");
@@ -74,6 +76,7 @@ export function TrainSetup({ initial }: { initial: AssistantView | null }) {
         setAssistant(json.assistant);
         setReading("idle");
         toast(`Klerk kent nu ${json.assistant.name}.`);
+        router.refresh(); // the other dashboard pages must know it too
         return;
       }
     } catch {
@@ -113,6 +116,7 @@ export function TrainSetup({ initial }: { initial: AssistantView | null }) {
       setPricesState("saved");
       setPricesNote("");
       toast("Je prijzen zijn opgeslagen.");
+      router.refresh();
     } else {
       setPricesState("error");
       toast("Opslaan is niet gelukt. Probeer het nog eens.", "error");
@@ -299,6 +303,7 @@ export function TrainSetup({ initial }: { initial: AssistantView | null }) {
 
 /** Agenda & website: where requests go, the agenda, the line for the website. */
 export function ConnectSetup({ initial }: { initial: AssistantView | null }) {
+  const router = useRouter();
   const [assistant, setAssistant] = useState<AssistantView | null>(initial);
   const [copied, setCopied] = useState(false);
   const [name, setName] = useState(initial?.assistantName ?? "");
@@ -347,7 +352,10 @@ export function ConnectSetup({ initial }: { initial: AssistantView | null }) {
             className="button button-dark"
             onClick={async () => {
               const a = await patchAssistant({ notifyEmail: email });
-              if (a) setAssistant(a);
+              if (a) {
+                setAssistant(a);
+                router.refresh();
+              }
               toast(a ? "Je e-mailadres is opgeslagen." : "Dit e-mailadres klopt niet. Controleer het en probeer het opnieuw.", a ? "ok" : "error");
             }}
           >

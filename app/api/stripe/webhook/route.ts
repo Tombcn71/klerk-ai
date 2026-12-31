@@ -49,7 +49,7 @@ async function sync(sub: Stripe.Subscription) {
   const seconds = (n: number | null | undefined) => (n ? new Date(n * 1000) : null);
   await saveSubscription({
     customerId: typeof sub.customer === "string" ? sub.customer : sub.customer.id,
-    userId: sub.metadata?.clerk_user_id,
+    officeId: sub.metadata?.office_id,
     subscriptionId: sub.id,
     plan: from?.plan ?? null,
     interval: from?.interval ?? null,

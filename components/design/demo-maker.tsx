@@ -9,7 +9,6 @@ import { CopyLink } from "./copy-link";
 import { toast } from "./toast";
 
 type Demo = MadeDemo & { prospectId: string | null; sent: boolean };
-type Job = { site: string; state: "wacht" | "bezig" | "fout"; why?: string };
 
 const problems: Record<string, string> = {
   invalid: "Dit is geen goed website-adres.",
@@ -25,28 +24,24 @@ const mail = (d: Demo) =>
 export function DemoMaker({ demos, site }: { demos: Demo[]; site: string }) {
   const router = useRouter();
   const [text, setText] = useState(site);
-  const [jobs, setJobs] = useState<Job[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
   const [shown, setShown] = useState<string | null>(null);
   const [saving, start] = useTransition();
-  const busy = jobs.some((j) => j.state !== "fout");
 
-  /** One at a time: each demo opens the website in a browser of its own. */
   async function make() {
-    const sites = [...new Set(text.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean))].slice(0, 20);
-    if (sites.length === 0) return;
-    setText("");
-    setJobs(sites.map((s) => ({ site: s, state: "wacht" })));
-    for (const s of sites) {
-      setJobs((all) => all.map((j) => (j.site === s ? { ...j, state: "bezig" } : j)));
-      const res = await fetch("/api/demo/admin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url: s }) }).catch(() => null);
-      if (res?.ok) {
-        setJobs((all) => all.filter((j) => j.site !== s));
-        router.refresh();
-      } else {
-        const error = ((await res?.json().catch(() => null)) as { error?: string } | null)?.error ?? "";
-        setJobs((all) => all.map((j) => (j.site === s ? { ...j, state: "fout", why: problems[error] ?? "Dit is niet gelukt. Probeer het nog eens." } : j)));
-      }
+    setBusy(true);
+    setProblem("");
+    const res = await fetch("/api/demo/admin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url: text }) }).catch(() => null);
+    if (res?.ok) {
+      setText("");
+      toast("Je demo is klaar.");
+      router.refresh();
+    } else {
+      const error = ((await res?.json().catch(() => null)) as { error?: string } | null)?.error ?? "";
+      setProblem(problems[error] ?? "Dit is niet gelukt. Probeer het nog eens.");
     }
+    setBusy(false);
   }
 
   const sent = (d: Demo) =>
@@ -63,43 +58,38 @@ export function DemoMaker({ demos, site }: { demos: Demo[]; site: string }) {
     <div className="dash">
       <header className="dash-head">
         <h1>Demo</h1>
-        <p>Vul een website in. Je krijgt een link met Klerk op die website.</p>
+        <p>Vul een website in. Je krijgt een link met Klerk op die website. Het bedrijf komt ook in je bellijst.</p>
       </header>
 
       <section className="dash-card">
         <form
-          className="crm-form"
+          className="crm-filter demo-form"
           onSubmit={(e) => {
             e.preventDefault();
             void make();
           }}
         >
-          <label className="wide">
-            Website
-            <textarea
-              rows={3}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder={"kantoorjansen.nl\nMeer websites? Zet elke website op een nieuwe regel."}
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              disabled={busy}
-            />
-          </label>
-          <button type="submit" className="button button-dark" disabled={busy || !text.trim()}>
-            Demo maken
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Website, bijv. kantoorjansen.nl"
+            aria-label="Website"
+            inputMode="url"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            required
+            maxLength={300}
+            disabled={busy}
+          />
+          <button type="submit" className="button button-dark" disabled={busy}>
+            {busy && <Loader2 size={15} className="spin" />} {busy ? "Bezig…" : "Demo maken"}
           </button>
         </form>
-        {jobs.length > 0 && (
-          <ul className="demo-jobs" aria-live="polite">
-            {jobs.map((j) => (
-              <li key={j.site}>
-                {j.state === "bezig" && <Loader2 size={15} className="spin" />}
-                <strong>{j.site}</strong> {j.state === "bezig" ? "Klerk leest de website…" : j.state === "wacht" ? "wacht op de vorige" : j.why}
-              </li>
-            ))}
-          </ul>
+        {(busy || problem) && (
+          <p className="dash-empty demo-note" role="status">
+            {busy ? "Klerk leest de website. Dit kan even duren." : problem}
+          </p>
         )}
       </section>
 

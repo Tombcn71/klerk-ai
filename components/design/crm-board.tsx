@@ -126,6 +126,7 @@ function Contact({ p }: { p: { phone: string; website: string; city: string } })
           <Globe2 size={14} /> Website
         </a>
       )}
+      {p.website && <CopyLink small link={p.website} label="Kopieer website" done="Website gekopieerd." />}
       {p.city && (
         <span>
           <MapPin size={14} /> {p.city}

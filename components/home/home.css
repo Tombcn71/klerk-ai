@@ -3099,21 +3099,25 @@
     padding-left: 28px;
     font-size: 14px;
   }
-  .demo-jobs {
-    display: grid;
-    gap: 8px;
-    margin: 16px 0 0;
+  .copy-small {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     padding: 0;
-    list-style: none;
-    color: var(--muted-foreground);
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    cursor: pointer;
   }
-  .demo-jobs strong {
-    color: var(--foreground);
+  .copy-small:hover {
+    text-decoration: underline;
   }
-  .demo-jobs svg {
-    display: inline;
-    margin-right: 6px;
-    vertical-align: -2px;
+  .dash .demo-form {
+    margin: 0;
+  }
+  .dash .demo-note {
+    margin-top: 14px;
   }
   .dash .crm-list > h2 {
     margin-bottom: 14px;

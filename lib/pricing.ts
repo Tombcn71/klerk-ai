@@ -47,8 +47,6 @@ export const plans: Plan[] = [
   make("Groei", 149, 500, "Meer ruimte voor je kantoor."),
 ];
 
-/** Extra conversations beyond the plan: the price of a block of 50. */
-export const extraBlock = { price: 15, conversations: 50 };
 export const trialDays = 14;
 
 export const euro = (n: number) => `€${nl(n)}`;
@@ -62,6 +60,6 @@ export function pricingKnowledge(): string {
   return (
     `Prijzen van Klerk AI (exclusief btw): ${lines.join(" ")} ` +
     `In elk pakket zit alles: ${included.join("; ")}. Het verschil is alleen het aantal gesprekken. Jaarlijks betalen = 2 maanden gratis. ${trialDays} dagen gratis proberen, daarna maandelijks opzegbaar. ` +
-    `Extra gesprekken: ${euro(extraBlock.price)} per ${extraBlock.conversations} gesprekken.`
+    `Zijn de gesprekken van een maand op, dan blijft Klerk gewoon antwoorden. Wie elke maand meer nodig heeft, stapt over op een groter pakket.`
   );
 }

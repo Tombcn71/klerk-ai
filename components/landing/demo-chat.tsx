@@ -20,6 +20,9 @@ function bookedNote(a: Appointment): string {
   return `[Systeem: deze afspraak is al vastgelegd en staat in de agenda: ${when}. Controleer hem niet opnieuw.]`;
 }
 
+/** A random number that says which questions belong to the same conversation; it says nothing about the visitor. */
+const newConversation = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+
 const FORM_TEXT = {
   nl: { name: "Volledige naam", email: "E-mailadres", phone: "Telefoonnummer", send: "Bevestigen", invalid: "Controleer je gegevens.", n: "Naam", e: "E-mail", p: "Telefoon" },
   en: { name: "Full name", email: "Email address", phone: "Phone number", send: "Confirm", invalid: "Please check your details.", n: "Name", e: "Email", p: "Phone" },
@@ -77,6 +80,7 @@ export function DemoChat({
   const [listening, setListening] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const conversation = useRef<string | null>(null);
   const recognition = useRef<Recognition | null>(null);
   const canListen = useSyncExternalStore(
     () => () => {},
@@ -120,6 +124,7 @@ export function DemoChat({
     setShowForm(false);
     setThinking(true);
     let reply = labels.error;
+    conversation.current ??= newConversation();
     try {
       const res = await fetch("/api/demo/chat", {
         method: "POST",
@@ -128,6 +133,7 @@ export function DemoChat({
           name,
           assistant: assistantName?.trim() || undefined,
           key: assistantKey,
+          conversation: assistantKey ? conversation.current : undefined,
           knowledge,
           messages: convo.slice(1).map((m) => ({ role: m.role, content: m.appointment ? `${m.text}\n${bookedNote(m.appointment)}` : m.text })),
         }),

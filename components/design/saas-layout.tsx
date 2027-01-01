@@ -1,12 +1,13 @@
 "use client";
 
+import { adminLogoutAction } from "@/app/[lang]/admin/actions";
 import { Link } from "./link";
 import { authClient } from "@/lib/auth/client";
 import { Toaster } from "./toast";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { CalendarCheck, CreditCard, ChevronUp, Globe2, LogOut, LayoutDashboard, Menu, MessageSquare, Palette, Sparkles, Users, X } from "lucide-react";
+import { CalendarCheck, CreditCard, ChevronUp, Globe2, LogOut, LayoutDashboard, Menu, MessageSquare, Palette, Phone, Sparkles, Users, X } from "lucide-react";
 
 const navigation = [
   { to: "/dashboard", name: "Overzicht", icon: LayoutDashboard },
@@ -16,7 +17,12 @@ const navigation = [
   { to: "/dashboard/uiterlijk", name: "Klerks uiterlijk", icon: Palette },
 ] as const;
 
-export function SaasLayout({ children }: { children: ReactNode }) {
+const adminNavigation = [
+  { to: "/admin", name: "Bedrijven bellen", icon: Phone },
+  { to: "/admin/klanten", name: "Klanten", icon: Users },
+] as const;
+
+export function SaasLayout({ children, admin = false }: { children: ReactNode; admin?: boolean }) {
   const pathname = usePathname().replace(/^\/(nl|en)/, "").replace(/\/$/, "") || "/dashboard";
   const [open, setOpen] = useState(false);
   return (
@@ -33,14 +39,22 @@ export function SaasLayout({ children }: { children: ReactNode }) {
           </span>
         </Link>
         <nav aria-label="Dashboard navigatie">
-          {navigation.map((item) => (
+          {(admin ? adminNavigation : navigation).map((item) => (
             <Link key={item.to} to={item.to} className={pathname === item.to ? "active" : ""} onClick={() => setOpen(false)}>
               <item.icon size={19} />
               {item.name}
             </Link>
           ))}
         </nav>
-        <Profile onNavigate={() => setOpen(false)} />
+        {admin ? (
+          <form action={adminLogoutAction} className="sidebar-account">
+            <button type="submit" className="sidebar-profile">
+              <LogOut size={18} /> Uitloggen
+            </button>
+          </form>
+        ) : (
+          <Profile onNavigate={() => setOpen(false)} />
+        )}
       </aside>
       {open && <button className="sidebar-backdrop" aria-label="Navigatie sluiten" onClick={() => setOpen(false)} />}
       <div className="saas-main">

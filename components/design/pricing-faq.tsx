@@ -1,6 +1,6 @@
 "use client";
 
-import { euro, extraBlock, plans, trialDays } from "@/lib/pricing";
+import { euro, plans, trialDays } from "@/lib/pricing";
 import { Link } from "./link";
 import { Plus } from "lucide-react";
 export function PricingFaq() {
@@ -50,7 +50,7 @@ export function PricingFaq() {
             Wat gebeurt er als ik mijn limiet bereik?
             <Plus size={16} />
           </summary>
-          <p>Je krijgt een melding voordat je je limiet bereikt. Heb je meer nodig, dan koop je extra gesprekken bij ({euro(extraBlock.price)} per {extraBlock.conversations}) of stap je over op een groter pakket.</p>
+          <p>Klerk blijft gewoon antwoorden. Je krijgt een mail als je limiet in zicht komt en als je hem bereikt. Heb je elke maand meer nodig, dan stap je over op een groter pakket.</p>
         </details>
         <details>
           <summary>

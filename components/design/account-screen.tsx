@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useActionState, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
+import { adminLoginAction } from "@/app/[lang]/admin/actions";
 import { authClient } from "@/lib/auth/client";
 import { Link } from "./link";
 import { GoogleLogo, MicrosoftLogo } from "./provider-logos";
@@ -9,10 +10,10 @@ import { GoogleLogo, MicrosoftLogo } from "./provider-logos";
 type Provider = "google" | "microsoft";
 
 /** The frame around every account screen: just the form, centred. */
-export function AccountFrame({ title, lead, children }: { title: ReactNode; lead?: ReactNode; children: ReactNode }) {
+export function AccountFrame({ title, lead, middle = false, children }: { title: ReactNode; lead?: ReactNode; /** In the middle of the screen, from top to bottom too. */ middle?: boolean; children: ReactNode }) {
   return (
     <div className="site-shell">
-      <main className="account-page container">
+      <main className={`account-page container ${middle ? "account-middle" : ""}`}>
         <Link to="/" className="text-link">
           <ArrowLeft size={15} />
           Terug naar Klerk AI
@@ -173,6 +174,31 @@ export function AccountScreen({
           Door je aan te melden ga je akkoord met onze <Link to="/voorwaarden">voorwaarden</Link> en <Link to="/privacy">privacyverklaring</Link>.
         </p>
       )}
+    </AccountFrame>
+  );
+}
+
+/** One password, no account: see ADMIN_PASSWORD. */
+export function AdminLogin({ ready }: { ready: boolean }) {
+  const [error, action, busy] = useActionState(adminLoginAction, "");
+  return (
+    <AccountFrame title={<>Hallo <em>Tom.</em></>} middle>
+      <div className="login-card">
+        {ready ? (
+          <form action={action}>
+            <label className="field-label">
+              Wachtwoord
+              <input name="password" type="password" autoComplete="current-password" required maxLength={200} autoFocus />
+            </label>
+            {error && <p className="login-error" role="alert">{error}</p>}
+            <button type="submit" className="button button-dark" disabled={busy}>
+              Inloggen
+            </button>
+          </form>
+        ) : (
+          <p>Zet eerst ADMIN_PASSWORD in je instellingen, minstens 12 tekens.</p>
+        )}
+      </div>
     </AccountFrame>
   );
 }

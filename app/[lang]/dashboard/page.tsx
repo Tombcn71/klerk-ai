@@ -7,6 +7,7 @@ import { Link } from "@/components/design/link";
 import { RequestCard, Stat, Status, type Step } from "@/components/design/dashboard-views";
 import { getAssistantForOffice } from "@/lib/assistants";
 import { getAccount } from "@/lib/billing/accounts";
+import { monthConversations, planLimit } from "@/lib/billing/usage";
 import { getConnection } from "@/lib/calendar/store";
 import { monthCounts, requestsFor } from "@/lib/requests";
 
@@ -20,11 +21,12 @@ const daysLeft = (d: Date | null) => (d ? Math.max(0, Math.ceil((d.getTime() - D
 
 async function Overview() {
   const { officeId, name: fullName } = await requireAccess();
-  const [account, assistant, calendar, counts, latest] = await Promise.all([
+  const [account, assistant, calendar, counts, conversations, latest] = await Promise.all([
     getAccount(officeId),
     getAssistantForOffice(officeId),
     getConnection(officeId),
     monthCounts(officeId),
+    monthConversations(officeId),
     requestsFor(officeId, 5),
   ]);
   const steps: Step[] = [
@@ -34,6 +36,7 @@ async function Overview() {
     { label: "Je agenda is niet gekoppeld", hint: "Dan komen afspraken vanzelf in je agenda.", done: Boolean(calendar), to: "/dashboard/assistent", hash: "agenda" },
     { label: "Klerk staat nog niet op je website", hint: "Plak één regel code in je website. Dit verdwijnt vanzelf zodra Klerk daar voor het eerst geladen is.", done: Boolean(assistant?.installedAt), to: "/dashboard/assistent", hash: "website" },
   ];
+  const limit = planLimit(account?.plan);
   const ready = steps.every((s) => s.done);
   const name = fullName.trim().split(/\s+/)[0];
   return (
@@ -50,6 +53,7 @@ async function Overview() {
       <Status steps={steps} />
 
       <section className="dash-stats">
+        <Stat label="Gesprekken" value={conversations} note={limit ? `van ${limit} deze maand` : "deze maand"} />
         <Stat label="Aanvragen" value={counts.requests} note="deze maand" />
         <Stat label="Afspraken" value={counts.appointments} note="deze maand" />
       </section>

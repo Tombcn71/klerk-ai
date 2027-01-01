@@ -24,7 +24,7 @@ function PrivacyPage() {
         </section>
         <section>
           <h2>3. Waarvoor gebruiken we ze?</h2>
-          <p>Alleen om de dienst te leveren, vragen te beantwoorden en contact met je op te nemen. We verkopen geen gegevens en tonen geen advertenties.</p>
+          <p>Alleen om de dienst te leveren, vragen te beantwoorden en contact met je op te nemen. Om je te helpen kunnen we als Klerk AI meekijken in je dashboard en daar instellingen voor je aanpassen. We verkopen geen gegevens en tonen geen advertenties.</p>
         </section>
         <section>
           <h2>4. Cookies en techniek</h2>

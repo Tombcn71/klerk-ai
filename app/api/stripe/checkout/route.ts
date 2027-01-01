@@ -44,6 +44,8 @@ export async function POST(request: Request) {
     subscription_data: { trial_period_days: trialDays, ...(officeId && { metadata: { office_id: officeId } }) },
     ...(customer && { customer, client_reference_id: officeId, customer_update: { name: "auto", address: "auto" } }),
     locale: lang,
+    // Named here on purpose: left to the Stripe dashboard, Checkout drops iDEAL for a subscription.
+    allowed_payment_method_types: ["ideal", "card", "sepa_debit"],
     allow_promotion_codes: true,
     billing_address_collection: "required",
     // Stripe Tax works out the VAT: reverse charge (0%) for a business with a valid VAT number, the set rate otherwise.

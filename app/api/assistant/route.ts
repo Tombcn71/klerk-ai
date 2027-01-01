@@ -32,20 +32,20 @@ export async function POST(request: Request) {
   return NextResponse.json({ assistant: assistantView(a) });
 }
 
-/** Settings: name, greeting, picture, corner, prices and where requests are mailed. */
+/** Settings: name, title, picture, corner, prices and where requests are mailed. */
 export async function PATCH(request: Request) {
   const officeId = await officeWithAccess();
   if (!officeId) return NextResponse.json({ error: "auth" }, { status: 401 });
-  const body = (await request.json().catch(() => null)) as { assistantName?: unknown; position?: unknown; greeting?: unknown; photo?: unknown; prices?: unknown; notifyEmail?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { assistantName?: unknown; position?: unknown; title?: unknown; photo?: unknown; prices?: unknown; notifyEmail?: unknown } | null;
   const position: Position | undefined = body?.position === "left" || body?.position === "right" ? body.position : undefined;
   const assistantName = typeof body?.assistantName === "string" ? body.assistantName.trim() : undefined;
-  const greeting = typeof body?.greeting === "string" ? body.greeting.replace(/\s+/g, " ").trim() : undefined;
+  const title = typeof body?.title === "string" ? body.title.replace(/\s+/g, " ").trim() : undefined;
   const photo = typeof body?.photo === "string" ? body.photo : undefined;
   if (photo !== undefined && !validPhoto(photo)) return NextResponse.json({ error: "photo" }, { status: 400 });
   const prices = typeof body?.prices === "string" ? body.prices : undefined;
   const email = typeof body?.notifyEmail === "string" ? body.notifyEmail.trim() : undefined;
   if (email && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email)) return NextResponse.json({ error: "email" }, { status: 400 });
-  await updateSettings(officeId, { assistantName, position, greeting, photo, prices, notifyEmail: email });
+  await updateSettings(officeId, { assistantName, position, title, photo, prices, notifyEmail: email });
   const a = await getAssistantForOffice(officeId);
   return NextResponse.json({ assistant: a ? assistantView(a) : null });
 }

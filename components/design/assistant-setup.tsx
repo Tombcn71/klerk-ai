@@ -11,7 +11,7 @@ import { smallPhoto } from "@/lib/small-photo";
 
 export type { AssistantView };
 
-type Patch = Partial<Pick<AssistantView, "position" | "assistantName" | "greeting" | "photo" | "prices" | "notifyEmail">>;
+type Patch = Partial<Pick<AssistantView, "position" | "assistantName" | "title" | "photo" | "prices" | "notifyEmail">>;
 
 /** Customers always load the widget from the live site, wherever the dashboard is opened. */
 const SITE = "https://www.klerkai.nl";
@@ -301,7 +301,7 @@ export function ConnectSetup({ initial }: { initial: AssistantView | null }) {
   const [assistant, setAssistant] = useState<AssistantView | null>(initial);
   const [copied, setCopied] = useState(false);
   const [name, setName] = useState(initial?.assistantName ?? "");
-  const [greeting, setGreeting] = useState(initial?.greeting ?? "");
+  const [title, setTitle] = useState(initial?.title ?? "");
   const [photo, setPhoto] = useState(initial?.photo ?? "");
   const [position, setPosition] = useState(initial?.position ?? "right");
   const [saving, setSaving] = useState(false);
@@ -334,7 +334,7 @@ export function ConnectSetup({ initial }: { initial: AssistantView | null }) {
 
   async function saveLook() {
     setSaving(true);
-    const a = await patchAssistant({ position, assistantName: name, greeting, photo }).catch(() => null);
+    const a = await patchAssistant({ position, assistantName: name, title, photo }).catch(() => null);
     setSaving(false);
     toast(a ? "Opgeslagen. Zo ziet Klerk er nu uit op je website." : "Opslaan is niet gelukt. Probeer het nog eens.", a ? "ok" : "error");
     if (a) {
@@ -438,17 +438,11 @@ export function ConnectSetup({ initial }: { initial: AssistantView | null }) {
             <small>De knop zegt: &ldquo;Stel {name.trim() || "Klerk"} een vraag&rdquo;.</small>
           </div>
           <div>
-            <strong>Begroeting</strong>
-            <textarea
-              className="setup-textarea"
-              rows={2}
-              value={greeting}
-              maxLength={200}
-              placeholder={assistant.defaultGreeting}
-              onChange={(e) => setGreeting(e.target.value)}
-              aria-label="Begroeting"
-            />
-            <small>{greeting.trim() ? "Dit is het eerste wat bezoekers lezen." : <>Standaard: &ldquo;{assistant.defaultGreeting}&rdquo;</>}</small>
+            <strong>Tekst bovenaan de chat</strong>
+            <div className="setup-form">
+              <input type="text" value={title} placeholder={assistant.defaultTitle} maxLength={30} onChange={(e) => setTitle(e.target.value)} aria-label="Tekst bovenaan de chat" />
+            </div>
+            <small>{title.trim() ? "Deze tekst staat naast je foto of de sterretjes." : <>Standaard: &ldquo;{assistant.defaultTitle}&rdquo;</>}</small>
           </div>
           <div>
             <strong>Foto</strong>

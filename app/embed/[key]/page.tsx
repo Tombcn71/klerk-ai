@@ -34,15 +34,16 @@ async function Embed({ params, searchParams }: { params: PageProps<"/embed/[key]
   const side = p === "left" || p === "right" ? p : assistant.position;
   const device = one(q.m) === "mobile" ? "mobile" : "desktop";
   const { data } = assistant;
+  const labels = getDictionary("nl").demo.chat;
   return (
     <EmbedChat
-      data={{ ...data, greeting: assistant.greeting || data.greeting, knowledge: await knowledgeFor(assistant) }}
+      data={{ ...data, knowledge: await knowledgeFor(assistant) }}
       assistantKey={assistant.key}
       assistantName={assistant.assistantName}
       photo={assistant.photo}
       side={side}
       device={device}
-      labels={getDictionary("nl").demo.chat}
+      labels={assistant.title ? { ...labels, ask: assistant.title } : labels}
     />
   );
 }

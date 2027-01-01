@@ -49,9 +49,10 @@ export async function POST(request: Request) {
     allowed_payment_method_types: ["ideal", "card"],
     allow_promotion_codes: true,
     billing_address_collection: "required",
-    // Stripe Tax works out the VAT: reverse charge (0%) for a business with a valid VAT number, the set rate otherwise.
+    // Stripe Tax works out the VAT: reverse charge (0%) for a business in another EU country, the set rate in Spain.
+    // Reverse charge needs the customer's VAT number, so it has to be filled in.
     automatic_tax: { enabled: true },
-    tax_id_collection: { enabled: true },
+    tax_id_collection: { enabled: true, required: "if_supported" },
     success_url: officeId ? `${site}/dashboard/abonnement?status=success` : `${site}/welkom?start={CHECKOUT_SESSION_ID}`,
     cancel_url: officeId ? `${site}/dashboard/abonnement?status=cancelled` : `${site}/prijzen`,
   });

@@ -15,6 +15,7 @@ const navigation = [
   { to: "/dashboard/train", name: "Train Klerk AI", icon: Sparkles },
   { to: "/dashboard/assistent", name: "Koppelingen", icon: Globe2 },
   { to: "/dashboard/uiterlijk", name: "Klerks uiterlijk", icon: Palette },
+  { to: "/dashboard/collegas", name: "Collega's", icon: Users },
 ] as const;
 
 const adminNavigation = [
@@ -71,7 +72,7 @@ export function SaasLayout({ children, admin = false }: { children: ReactNode; a
   );
 }
 
-/** Who is signed in, with colleagues, subscription and signing out behind it. */
+/** Who is signed in, with the subscription and signing out behind it. */
 function Profile({ onNavigate }: { onNavigate: () => void }) {
   const { data } = authClient.useSession();
   const [open, setOpen] = useState(false);
@@ -88,9 +89,6 @@ function Profile({ onNavigate }: { onNavigate: () => void }) {
     <div className="sidebar-account" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       {open && (
         <div className="sidebar-menu" id="account-menu">
-          <Link to="/dashboard/collegas" onClick={close}>
-            <Users size={16} /> Collega&apos;s
-          </Link>
           <Link to="/dashboard/abonnement" onClick={close}>
             <CreditCard size={16} /> Abonnement
           </Link>

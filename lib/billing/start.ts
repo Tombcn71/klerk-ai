@@ -37,13 +37,7 @@ export async function sync(sub: Stripe.Subscription, officeId = sub.metadata?.of
   });
 }
 
-/** Klerk is for businesses in the Netherlands; Checkout cannot limit the country itself. */
-export const outsideNetherlands = (session: Stripe.Checkout.Session) => {
-  const country = session.customer_details?.address?.country;
-  return Boolean(country && country !== "NL");
-};
-
-export type Started = { state: "open"; id: string; email: string; name: string } | { state: "claimed" | "abroad" | "unknown" };
+export type Started = { state: "open"; id: string; email: string; name: string } | { state: "claimed" | "unknown" };
 
 async function find(id: string | undefined): Promise<{ session: Stripe.Checkout.Session; sub: Stripe.Subscription } | null> {
   const s = stripe();
@@ -58,7 +52,6 @@ export async function readStart(id: string | undefined): Promise<Started> {
   const found = await find(id);
   if (!found) return { state: "unknown" };
   const { session, sub } = found;
-  if (outsideNetherlands(session)) return { state: "abroad" };
   if (sub.metadata?.office_id) return { state: "claimed" };
   if (!running(sub)) return { state: "unknown" };
   return { state: "open", id: session.id, email: session.customer_details?.email ?? "", name: session.customer_details?.name ?? "" };
@@ -83,7 +76,7 @@ export async function claimStart(who: Viewer, id: string | undefined): Promise<b
   if (!who.officeId || who.role !== "owner") return false;
   if (hasAccess(await getAccount(who.officeId))) return true;
   const found = await find(id);
-  if (!found || outsideNetherlands(found.session)) return false;
+  if (!found) return false;
   return assign(found.sub, who.officeId);
 }
 
@@ -93,7 +86,6 @@ export async function claimByEmail(who: Viewer): Promise<boolean> {
   if (!s || !who.officeId || who.role !== "owner") return false;
   const customers = await s.customers.list({ email: who.email, limit: 10, expand: ["data.subscriptions"] }).catch(() => null);
   for (const c of customers?.data ?? []) {
-    if (c.address?.country && c.address.country !== "NL") continue;
     const free = c.subscriptions?.data.find((sub) => running(sub) && !sub.metadata?.office_id);
     if (free) return assign(free, who.officeId);
   }

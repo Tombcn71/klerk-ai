@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { outsideNetherlands, planReminder, sync } from "@/lib/billing/start";
+import { planReminder, sync } from "@/lib/billing/start";
 import { siteUrl, stripe } from "@/lib/billing/stripe";
 
 /** Stripe tells us here what happens to a subscription; the database only mirrors it. */
@@ -27,13 +27,6 @@ export async function POST(request: Request) {
     case "checkout.session.completed": {
       const session = event.data.object as Stripe.Checkout.Session;
       if (session.mode === "subscription" && typeof session.subscription === "string") {
-        // Klerk is for businesses in the Netherlands. Checkout cannot limit the billing country, so it is checked here:
-        // anything else is cancelled straight away (during the trial nothing has been charged).
-        if (outsideNetherlands(session)) {
-          await s.subscriptions.cancel(session.subscription);
-          console.warn("klerk: subscription from outside the Netherlands cancelled");
-          break;
-        }
         const sub = await s.subscriptions.retrieve(session.subscription);
         await sync(sub);
         await planReminder(session, sub, siteUrl(request));

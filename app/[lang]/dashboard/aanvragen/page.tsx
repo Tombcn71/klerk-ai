@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { DashboardLoading } from "@/components/design/dashboard-loading";
 import { requireAccess } from "@/lib/billing/access";
 import { RequestCard } from "@/components/design/dashboard-views";
 import { requestsFor } from "@/lib/requests";
@@ -36,7 +37,7 @@ async function Requests() {
 
 export default function DashboardAanvragenPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<DashboardLoading />}>
       <Requests />
     </Suspense>
   );

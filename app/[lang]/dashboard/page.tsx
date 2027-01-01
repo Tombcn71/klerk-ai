@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { DashboardLoading } from "@/components/design/dashboard-loading";
 import { requireAccess } from "@/lib/billing/access";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/components/design/link";
@@ -81,7 +82,7 @@ async function Overview() {
 
 export default function DashboardIndexPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<DashboardLoading />}>
       <Overview />
     </Suspense>
   );

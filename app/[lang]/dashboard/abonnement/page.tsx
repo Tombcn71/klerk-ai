@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { DashboardLoading } from "@/components/design/dashboard-loading";
 import { redirect } from "next/navigation";
 import { requireOffice } from "@/lib/auth/session";
 import { Page } from "@/components/design/pages/dashboard-abonnement";
@@ -53,7 +54,7 @@ async function Billing({ searchParams }: { searchParams: PageProps<"/[lang]/dash
 
 export default function DashboardAbonnementPage(props: PageProps<"/[lang]/dashboard/abonnement">) {
   return (
-    <Suspense>
+    <Suspense fallback={<DashboardLoading />}>
       <Billing searchParams={props.searchParams} />
     </Suspense>
   );

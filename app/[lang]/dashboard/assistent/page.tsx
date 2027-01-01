@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { DashboardLoading } from "@/components/design/dashboard-loading";
 import { requireAccess } from "@/lib/billing/access";
 import { Page } from "@/components/design/pages/dashboard-assistent";
 import { assistantView, getAssistantForOffice } from "@/lib/assistants";
@@ -18,7 +19,7 @@ async function Setup() {
 
 export default function DashboardAssistentPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<DashboardLoading />}>
       <Setup />
     </Suspense>
   );

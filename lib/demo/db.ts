@@ -11,6 +11,9 @@ export function db() {
     max: 1,
     idle_timeout: 20,
     connect_timeout: 10,
+    // No remembered statements: after a column is added, open connections would keep failing with
+    // "cached plan must not change result type" and pages would stay empty.
+    prepare: false,
   }));
 }
 

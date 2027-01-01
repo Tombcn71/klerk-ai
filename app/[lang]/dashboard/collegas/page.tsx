@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { DashboardLoading } from "@/components/design/dashboard-loading";
 import { Colleagues } from "@/components/design/colleagues";
 import { requireAccess } from "@/lib/billing/access";
 import { officeInvitations, officeMembers } from "@/lib/auth/office";
@@ -19,7 +20,7 @@ async function Content() {
 
 export default function DashboardCollegasPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<DashboardLoading />}>
       <Content />
     </Suspense>
   );

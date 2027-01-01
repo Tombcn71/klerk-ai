@@ -30,13 +30,13 @@ export function SectorLanding({ sector }: { sector: SectorKey }) {
             <Link to="/prijzen">Prijzen</Link>
             <Link to="/contact">Contact</Link>
             <MenuLogin lang={lang} login="Inloggen" />
-            <Link to="/aanmelden" className="button button-dark menu-cta">
+            <Link to="/prijzen" className="button button-dark menu-cta">
               Probeer gratis <ArrowUpRight size={15} />
             </Link>
           </nav>
           <div className="header-actions">
             <AuthActions lang={lang} login="Inloggen" />
-            <Link to="/aanmelden" className="button button-dark header-cta">
+            <Link to="/prijzen" className="button button-dark header-cta">
               Probeer gratis <ArrowUpRight size={15} />
             </Link>
             <button
@@ -60,7 +60,7 @@ export function SectorLanding({ sector }: { sector: SectorKey }) {
               <em>{data.emphasis}</em>
             </h1>
             <p>{data.description}</p>
-            <Link to="/aanmelden" className="button button-dark">
+            <Link to="/prijzen" className="button button-dark">
               Probeer 14 dagen gratis <ArrowUpRight size={16} />
             </Link>
             <small>Opzeggen kan altijd.</small>
@@ -101,7 +101,7 @@ export function SectorLanding({ sector }: { sector: SectorKey }) {
             <p>
               Meld je aan, vul je website-adres in en Klerk leert je bedrijf kennen.
             </p>
-            <Link to="/aanmelden" className="button button-dark">
+            <Link to="/prijzen" className="button button-dark">
               Probeer 14 dagen gratis <ArrowUpRight size={16} />
             </Link>
             <Link to="/prijzen" className="text-link sector-pricing-link">

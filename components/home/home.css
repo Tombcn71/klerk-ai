@@ -5651,6 +5651,15 @@
   height: 32px;
   flex: 0 0 auto;
 }
+.site-shell .plan-perks .link-logo {
+  width: 17px;
+  height: 17px;
+  margin-inline: -1px;
+}
+.site-shell .public-pricing-intro .eyebrow {
+  justify-content: center;
+  text-align: center;
+}
 .site-shell .link-text {
   flex: 1;
   min-width: 0;

@@ -46,30 +46,30 @@ export const nl = {
       {
         question: "Wat doet Klerk voor mijn bedrijf?",
         answer:
-          "Ik beantwoord vragen van je bezoekers en plan afspraken in je agenda, ook 's avonds. Wat voor bedrijf heb je?",
+          "Er kijken elke dag mensen op je website die een vraag hebben en weer weggaan. Die vang ik op. Ik geef antwoord, vertel wat iets kost en zet een afspraak in je agenda als iemand dat wil, ook 's avonds. Vertel gerust wat voor bedrijf je hebt, dan leg ik uit hoe dat er bij jou uitziet.",
         result: "Vraag beantwoord",
-        choices: ["Administratiekantoor", "Adviesbureau", "Opleidingsinstituut", "Makelaar"],
+        choices: [],
       },
       {
         question: "Hoe werkt het?",
         answer:
-          "Je geeft je website-adres, ik lees je site en sta zo op je website. Wil je het 14 dagen gratis proberen?",
+          "Je vult het adres van je website in en ik lees wat erop staat. Heb je ook een prijslijst of documenten, dan zet je die erbij. Daarna koppel je je agenda en plaats je één regel code op je website. Vanaf dat moment kan ik je bezoekers helpen.",
         result: "Uitleg gegeven",
-        choices: ["Probeer 14 dagen gratis", "Wat kost het?", "Welke talen?"],
+        choices: [],
       },
       {
         question: "Kan ik het eerst proberen?",
         answer:
-          "Zeker, 14 dagen gratis. Opzeggen kan altijd. Zal ik je naar de aanmeldpagina brengen?",
+          "Ja, de eerste 14 dagen zijn gratis. Je kiest een pakket, vult je gegevens in en daarna kun je me rustig instellen en uitproberen. Zeg je binnen die 14 dagen op, dan betaal je niets.",
         result: "Klaar om te proberen",
-        choices: ["Probeer 14 dagen gratis", "Hoe werkt het?", "Wat kost het?"],
+        choices: ["Probeer 14 dagen gratis"],
       },
       {
         question: "Wat kost het?",
         answer:
-          `Start ${euro(plans[0]!.monthly)}, Groei ${euro(plans[1]!.monthly)} per maand, excl. btw. ${trialDays} dagen gratis. Wil je weten wat erin zit?`,
+          `Start is ${euro(plans[0]!.monthly)} per maand voor ${plans[0]!.conversations} gesprekken, en Groei is ${euro(plans[1]!.monthly)} voor ${plans[1]!.conversations} gesprekken. Dat is zonder btw. Verder zit in allebei hetzelfde. Overstappen kan altijd.`,
         result: "Pakketten uitgelegd",
-        choices: ["Wat zit er in Groei?", "Kan ik jaarlijks betalen?", "Probeer 14 dagen gratis"],
+        choices: [],
       },
     ],
   },

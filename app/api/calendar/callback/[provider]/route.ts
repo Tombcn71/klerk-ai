@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { viewer } from "@/lib/auth/session";
-import { exchange, MissingPermission } from "@/lib/calendar/providers";
+import { busyTimes, exchange, MissingPermission, NoCalendar } from "@/lib/calendar/providers";
 import { saveConnection } from "@/lib/calendar/store";
 
 /**
@@ -23,11 +23,18 @@ export async function GET(request: Request, ctx: { params: Promise<{ provider: s
   const cookie = request.headers.get("cookie")?.match(/klerk_cal_state=([^;]+)/)?.[1];
   if (!code || !cookie || cookie !== url.searchParams.get("state")) return back("mislukt");
   try {
-    const { refreshToken, account } = await exchange(provider, code, `${url.origin}/api/calendar/callback/${provider}`);
+    const { refreshToken, token, account } = await exchange(provider, code, `${url.origin}/api/calendar/callback/${provider}`);
+    // Read it once before storing: "gekoppeld" has to mean that Klerk can really see when someone is free.
+    const now = new Date();
+    await busyTimes(provider, token, now, new Date(now.getTime() + 7 * 86_400_000));
     await saveConnection(who.officeId, who.userId, provider, account, refreshToken);
     return back("gekoppeld");
   } catch (e) {
     if (e instanceof MissingPermission) return back("rechten");
+    if (e instanceof NoCalendar) {
+      console.error("calendar connect: no calendar", e.message);
+      return back("geen-agenda");
+    }
     console.error("calendar connect failed", e instanceof Error ? e.message : e);
     return back("mislukt");
   }

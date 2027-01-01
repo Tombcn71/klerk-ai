@@ -38,13 +38,13 @@ function PricingPage() {
               Vragen
             </Link>
             <MenuLogin lang={lang} login="Inloggen" />
-            <Link to="/aanmelden" className="button button-dark menu-cta">
+            <Link to="/prijzen" hash="pakketten" className="button button-dark menu-cta">
               Probeer gratis <ArrowUpRight size={15} />
             </Link>
           </nav>
           <div className="header-actions">
             <AuthActions lang={lang} login="Inloggen" />
-            <Link to="/aanmelden" className="button button-dark header-cta">
+            <Link to="/prijzen" hash="pakketten" className="button button-dark header-cta">
               Probeer gratis <ArrowUpRight size={15} />
             </Link>
             <button
@@ -67,8 +67,8 @@ function PricingPage() {
             <em>Ruimte om te groeien.</em>
           </h1>
           <p>
-            In elk pakket zit alles: vragen beantwoorden, afspraken, offertes en spraakgesprekken. Je kiest alleen het aantal
-            gesprekken dat bij jouw bedrijf past.
+            Klerk beantwoordt vragen, rekent prijzen uit en zet afspraken direct in je agenda. In elk pakket zit alles, je kiest
+            alleen het aantal gesprekken.
           </p>
         </div>
         <Billing publicPage />
@@ -78,8 +78,8 @@ function PricingPage() {
         <PricingFaq />
         <section className="public-pricing-help">
           <h2>Klerk op jouw website?</h2>
-          <p>Meld je aan, vul je website-adres in en Klerk leert je bedrijf kennen.</p>
-          <Link to="/aanmelden" className="button button-dark">
+          <p>Kies een pakket, vul je website-adres in en Klerk leert je bedrijf kennen.</p>
+          <Link to="/prijzen" hash="pakketten" className="button button-dark">
             Probeer 14 dagen gratis <ArrowUpRight size={16} />
           </Link>
         </section>
@@ -96,7 +96,7 @@ function PricingPage() {
           </p>
           <Link to="/">Startpagina</Link>
           <Link to="/prijzen">Prijzen</Link>
-          <Link to="/aanmelden">Probeer gratis</Link>
+          <Link to="/prijzen" hash="pakketten">Probeer gratis</Link>
         </div>
         <SupportLinks />
       </footer>

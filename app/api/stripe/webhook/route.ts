@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { saveSubscription } from "@/lib/billing/accounts";
-import { fromLookupKey, stripe } from "@/lib/billing/stripe";
+import { outsideNetherlands, planReminder, sync } from "@/lib/billing/start";
+import { siteUrl, stripe } from "@/lib/billing/stripe";
 
 /** Stripe tells us here what happens to a subscription; the database only mirrors it. */
 export async function POST(request: Request) {
@@ -29,33 +29,17 @@ export async function POST(request: Request) {
       if (session.mode === "subscription" && typeof session.subscription === "string") {
         // Klerk is for businesses in the Netherlands. Checkout cannot limit the billing country, so it is checked here:
         // anything else is cancelled straight away (during the trial nothing has been charged).
-        const country = session.customer_details?.address?.country;
-        if (country && country !== "NL") {
+        if (outsideNetherlands(session)) {
           await s.subscriptions.cancel(session.subscription);
-          console.warn("klerk: subscription from outside the Netherlands cancelled", { country });
+          console.warn("klerk: subscription from outside the Netherlands cancelled");
           break;
         }
-        await sync(await s.subscriptions.retrieve(session.subscription));
+        const sub = await s.subscriptions.retrieve(session.subscription);
+        await sync(sub);
+        await planReminder(session, sub, siteUrl(request));
       }
       break;
     }
   }
   return NextResponse.json({ received: true });
-}
-
-async function sync(sub: Stripe.Subscription) {
-  const item = sub.items.data[0];
-  const from = fromLookupKey(item?.price.lookup_key ?? item?.price.metadata?.klerk_key);
-  const seconds = (n: number | null | undefined) => (n ? new Date(n * 1000) : null);
-  await saveSubscription({
-    customerId: typeof sub.customer === "string" ? sub.customer : sub.customer.id,
-    officeId: sub.metadata?.office_id,
-    subscriptionId: sub.id,
-    plan: from?.plan ?? null,
-    interval: from?.interval ?? null,
-    status: sub.status,
-    trialEnd: seconds(sub.trial_end),
-    periodEnd: seconds(item?.current_period_end),
-    cancelAtPeriodEnd: sub.cancel_at_period_end,
-  });
 }

@@ -17,7 +17,9 @@ async function Content({ params, searchParams }: PageProps<"/[lang]/aanmelden">)
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const next = safeNext(one(q.redirect_url), lang === "en" ? "/en/dashboard" : "/dashboard");
   if (await viewer()) redirect(next);
-  return <AccountScreen mode="signup" next={next} google={googleLogin()} microsoft={microsoftLogin()} returned={one(q.error)} invited={next === "/uitnodiging"} />;
+  // Only a colleague who was invited signs up here; everyone else starts by choosing a package.
+  if (next !== "/uitnodiging") redirect(lang === "en" ? "/en/prijzen" : "/prijzen");
+  return <AccountScreen mode="signup" next={next} google={googleLogin()} microsoft={microsoftLogin()} returned={one(q.error)} invited />;
 }
 
 export default function AanmeldenPage(props: PageProps<"/[lang]/aanmelden">) {

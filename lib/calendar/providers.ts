@@ -41,8 +41,11 @@ async function tokenCall(p: Provider, params: Record<string, string>): Promise<{
 
 export class MissingPermission extends Error {}
 
-/** Code from the sign-in page → refresh token and the name of the connected account. */
-export async function exchange(p: Provider, code: string, redirectUri: string): Promise<{ refreshToken: string; account: string }> {
+/** The account exists, but has no calendar Klerk can read (a Microsoft account without a mailbox, for example). */
+export class NoCalendar extends Error {}
+
+/** Code from the sign-in page → both tokens and the name of the connected account. */
+export async function exchange(p: Provider, code: string, redirectUri: string): Promise<{ refreshToken: string; token: string; account: string }> {
   const t = await tokenCall(p, { grant_type: "authorization_code", code, redirect_uri: redirectUri });
   if (!t.refresh_token) throw new Error("no refresh token");
   // On Google's screen the owner can leave a permission unticked; without both, Klerk cannot plan anything.
@@ -57,7 +60,7 @@ export async function exchange(p: Provider, code: string, redirectUri: string): 
   } catch {
     // the account name is only shown, never needed
   }
-  return { refreshToken: t.refresh_token, account };
+  return { refreshToken: t.refresh_token, token: t.access_token, account };
 }
 
 /** Microsoft hands out a new refresh token (valid 90 days) on every use; `renewed` is that one, to be stored. */
@@ -76,11 +79,16 @@ export async function busyTimes(p: Provider, token: string, from: Date, to: Date
       body: JSON.stringify({ timeMin: from.toISOString(), timeMax: to.toISOString(), items: [{ id: "primary" }] }),
     });
     if (!res.ok) throw new Error(`google freebusy ${res.status}`);
-    const json = (await res.json()) as { calendars?: { primary?: { busy?: { start: string; end: string }[] } } };
+    const json = (await res.json()) as { calendars?: { primary?: { busy?: { start: string; end: string }[]; errors?: { reason?: string }[] } } };
+    // Google answers 200 even when it could not read the calendar; without this, that would count as "always free".
+    const problem = json.calendars?.primary?.errors?.[0]?.reason;
+    if (problem === "notFound") throw new NoCalendar("google freebusy notFound");
+    if (problem) throw new Error(`google freebusy ${problem}`);
     return (json.calendars?.primary?.busy ?? []).map((b) => ({ start: Date.parse(b.start), end: Date.parse(b.end) }));
   }
   const url = `https://graph.microsoft.com/v1.0/me/calendarView?startDateTime=${from.toISOString()}&endDateTime=${to.toISOString()}&$select=start,end,showAs,isCancelled&$top=200`;
   const res = await fetch(url, { headers: { ...auth, prefer: 'outlook.timezone="UTC"' } });
+  if ([401, 403, 404].includes(res.status)) throw new NoCalendar(`microsoft calendar ${res.status}`);
   if (!res.ok) throw new Error(`microsoft calendar ${res.status}`);
   const json = (await res.json()) as { value?: { start: { dateTime: string }; end: { dateTime: string }; showAs?: string; isCancelled?: boolean }[] };
   return (json.value ?? [])

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Colleagues } from "@/components/design/colleagues";
-import { requireOffice } from "@/lib/auth/session";
+import { requireAccess } from "@/lib/billing/access";
 import { officeInvitations, officeMembers } from "@/lib/auth/office";
 
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 async function Content() {
-  const { officeId, role, userId } = await requireOffice();
+  const { officeId, role, userId } = await requireAccess();
   const owner = role === "owner";
   const [members, invitations] = await Promise.all([officeMembers(officeId), owner ? officeInvitations(officeId) : []]);
   return <Colleagues officeId={officeId} me={userId} owner={owner} members={members} invitations={invitations} />;

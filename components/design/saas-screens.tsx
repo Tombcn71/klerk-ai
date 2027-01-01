@@ -1,8 +1,9 @@
 "use client";
 
 import { euro, plans as plansData } from "@/lib/pricing";
-import { Link, useLang } from "./link";
-import { useState } from "react";
+import { GoogleLogo, MicrosoftLogo } from "./provider-logos";
+import { useLang } from "./link";
+import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   Check,
@@ -83,6 +84,13 @@ export function Billing({
   const highlight = (running ? current : preselect?.plan.toLowerCase()) ?? "groei";
   const plans = plansData.map((p) => ({ name: p.name, price: annual ? p.yearly : p.monthly, desc: p.desc, perks: p.perks }));
 
+  // Back from Stripe with the browser's back button: the page is shown as it was left, so the buttons must work again.
+  useEffect(() => {
+    const reset = () => setBusy(null);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
   // Starts the checkout (new customers) or opens the Stripe portal (everyone with a subscription).
   async function go(path: "checkout" | "portal", plan?: string) {
     setBusy(plan ?? "portal");
@@ -96,6 +104,11 @@ export function Billing({
       const json = (await res.json().catch(() => null)) as { url?: string } | null;
       if (json?.url) {
         window.location.assign(json.url);
+        return;
+      }
+      // Already a customer, or a colleague: their own page tells how it stands.
+      if (publicPage && (res.status === 409 || res.status === 403)) {
+        window.location.assign("/dashboard/abonnement");
         return;
       }
     } catch {
@@ -175,7 +188,7 @@ export function Billing({
           Jaarlijks <b>2 maanden gratis</b>
         </span>
       </div>
-      <div className="pricing-grid">
+      <div className="pricing-grid" id="pakketten">
         {plans.map((plan) => {
           const id = plan.name.toLowerCase();
           const recommended = id === highlight;
@@ -198,13 +211,13 @@ export function Billing({
                   : "Maandelijks opzegbaar"}
               </small>
               {publicPage ? (
-                <Link
-                  to="/dashboard/abonnement"
-                  search={{ plan: id, interval: annual ? "year" : "month" }}
+                <button
                   className={`button ${recommended ? "button-dark" : "button-outline"}`}
+                  onClick={() => go("checkout", plan.name)}
+                  disabled={busy !== null}
                 >
                   Probeer {plan.name} gratis <ArrowUpRight size={16} />
-                </Link>
+                </button>
               ) : (
                 <button
                   className={`button ${recommended ? "button-dark" : "button-outline"}`}
@@ -218,7 +231,7 @@ export function Billing({
               <div className="plan-perks">
                 {plan.perks.map((perk) => (
                   <span key={perk}>
-                    <Check size={15} />
+                    {perk.includes("Google") ? <GoogleLogo /> : perk.includes("Microsoft") ? <MicrosoftLogo /> : <Check size={15} />}
                     {perk}
                   </span>
                 ))}

@@ -54,12 +54,12 @@ export function PublicSupport({
             <NavSectors />
             <Link to="/prijzen">Prijzen</Link>
             <Link to="/contact">Contact</Link>
-            <Link to="/aanmelden" className="button button-dark menu-cta">
+            <Link to="/prijzen" className="button button-dark menu-cta">
               Probeer gratis <ArrowUpRight size={15} />
             </Link>
           </nav>
           <div className="header-actions">
-            <Link to="/aanmelden" className="button button-dark header-cta">
+            <Link to="/prijzen" className="button button-dark header-cta">
               Probeer gratis <ArrowUpRight size={15} />
             </Link>
             <button
@@ -89,7 +89,7 @@ export function PublicSupport({
             klerk<span className="brand-ai">AI.</span>
           </Link>
           <Link to="/prijzen">Prijzen</Link>
-          <Link to="/aanmelden">
+          <Link to="/prijzen">
             Probeer gratis
           </Link>
         </div>

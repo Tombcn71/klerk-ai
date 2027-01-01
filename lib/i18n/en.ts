@@ -61,7 +61,7 @@ export const en: Dict = {
       {
         question: "Can I try it first?",
         answer:
-          "Of course, free for 14 days. Cancel anytime. Shall I take you to the sign-up page?",
+          "Of course, free for 14 days. Cancel anytime. Shall I take you to the plans?",
         result: "Ready to try",
         choices: ["Try it free for 14 days", "How does it work?", "What does it cost?"],
       },

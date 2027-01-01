@@ -100,6 +100,12 @@ export function CalendarSetup() {
         </p>
       )}
 
+      {flag === "geen-agenda" && (
+        <p className="setup-note" role="alert">
+          Bij dit account vindt Klerk geen agenda. Klik nog eens op Koppel en kies het account waar je agenda in staat.
+        </p>
+      )}
+
       {!view && <p className="setup-note">Even laden…</p>}
 
       {view && (

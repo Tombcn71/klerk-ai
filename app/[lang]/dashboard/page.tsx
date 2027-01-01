@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { requireOffice } from "@/lib/auth/session";
+import { requireAccess } from "@/lib/billing/access";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/components/design/link";
 import { RequestCard, Stat, Status, type Step } from "@/components/design/dashboard-views";
 import { getAssistantForOffice } from "@/lib/assistants";
-import { getAccount, hasAccess } from "@/lib/billing/accounts";
+import { getAccount } from "@/lib/billing/accounts";
 import { getConnection } from "@/lib/calendar/store";
 import { monthCounts, requestsFor } from "@/lib/requests";
 
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 const daysLeft = (d: Date | null) => (d ? Math.max(0, Math.ceil((d.getTime() - Date.now()) / 86400000)) : 0);
 
 async function Overview() {
-  const { officeId, name: fullName } = await requireOffice();
+  const { officeId, name: fullName } = await requireAccess();
   const [account, assistant, calendar, counts, latest] = await Promise.all([
     getAccount(officeId),
     getAssistantForOffice(officeId),
@@ -26,7 +26,6 @@ async function Overview() {
     monthCounts(officeId),
     requestsFor(officeId, 5),
   ]);
-  const subscribed = hasAccess(account);
   const steps: Step[] = [
     { label: "Klerk kent je website nog niet", hint: "Vul je website in, dan leest Klerk hem.", done: Boolean(assistant), to: "/dashboard/train" },
     { label: "Je prijzen ontbreken nog", hint: "Zodat Klerk een prijs kan noemen.", done: Boolean(assistant?.prices.trim()), to: "/dashboard/train" },
@@ -42,17 +41,9 @@ async function Overview() {
         <p>{ready ? "Dit is wat Klerk voor je heeft gedaan." : "Nog een paar stappen en Klerk is klaar."}</p>
       </header>
 
-      {!subscribed ? (
-        <Link className="dash-banner" to="/dashboard/abonnement">
-          <span>
-            <strong>Start je gratis proefperiode</strong>
-            <small>14 dagen gratis. Opzeggen kan altijd.</small>
-          </span>
-          <ArrowRight size={18} />
-        </Link>
-      ) : account?.status === "trialing" ? (
+      {account?.status === "trialing" && (
         <p className="dash-trial">Proefperiode: nog {daysLeft(account.trialEnd)} dagen.</p>
-      ) : null}
+      )}
 
       <Status steps={steps} />
 

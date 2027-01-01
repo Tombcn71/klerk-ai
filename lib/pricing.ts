@@ -18,7 +18,19 @@ export type Plan = {
 const nl = (n: number) => n.toLocaleString("nl-NL");
 
 /** Everything in Klerk is in every plan. The plans only differ in the number of conversations per month. */
-const included = ["Je website als kennis", "Vragen beantwoorden en leads opvangen", "Afspraken en offertes", "Spraakgesprekken"];
+const included = [
+  "Getraind op je website, documenten en prijslijsten",
+  "Boekt afspraken direct in je agenda",
+  "Koppeling met Google Agenda",
+  "Koppeling met Microsoft Outlook",
+  "Rekent prijzen uit en neemt offerteaanvragen aan",
+  "Vangt dag en nacht nieuwe klanten op",
+  "Elke aanvraag direct in je mail en dashboard",
+  "Antwoordt in de taal van je bezoeker",
+  "Bezoekers kunnen typen of inspreken",
+  "In de kleur van je eigen website",
+  "Samen te gebruiken met je collega's",
+];
 
 const make = (name: Plan["name"], monthly: number, conversations: number, desc: string): Plan => ({
   name,
@@ -49,7 +61,7 @@ export function pricingKnowledge(): string {
   );
   return (
     `Prijzen van Klerk AI (exclusief btw): ${lines.join(" ")} ` +
-    `In elk pakket zit alles: de website als kennis, vragen beantwoorden, leads opvangen, afspraken, offertes en spraakgesprekken. Het verschil is alleen het aantal gesprekken. Jaarlijks betalen = 2 maanden gratis. ${trialDays} dagen gratis proberen, daarna maandelijks opzegbaar. ` +
+    `In elk pakket zit alles: ${included.join("; ")}. Het verschil is alleen het aantal gesprekken. Jaarlijks betalen = 2 maanden gratis. ${trialDays} dagen gratis proberen, daarna maandelijks opzegbaar. ` +
     `Extra gesprekken: ${euro(extraBlock.price)} per ${extraBlock.conversations} gesprekken.`
   );
 }

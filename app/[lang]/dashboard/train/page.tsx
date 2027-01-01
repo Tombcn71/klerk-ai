@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { requireOffice } from "@/lib/auth/session";
+import { requireAccess } from "@/lib/billing/access";
 import { Page } from "@/components/design/pages/dashboard-train";
 import { getAssistantForOffice } from "@/lib/assistants";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 async function Setup() {
-  const { officeId } = await requireOffice();
+  const { officeId } = await requireAccess();
   const a = await getAssistantForOffice(officeId);
   return (
     <Page

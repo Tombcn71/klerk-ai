@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { viewer } from "@/lib/auth/session";
+import { officeWithAccess } from "@/lib/billing/access";
 import { addFile, deleteFile, listFiles, MAX_FILES } from "@/lib/files";
 import { kindOf, MAX_BYTES, pdfText } from "@/lib/extract";
 import { rateLimit } from "@/lib/demo/rate-limit";
@@ -14,7 +15,7 @@ export async function GET() {
 
 /** A document (PDF or text) becomes part of what Klerk knows. */
 export async function POST(request: Request) {
-  const officeId = (await viewer())?.officeId;
+  const officeId = await officeWithAccess();
   if (!officeId) return NextResponse.json({ error: "auth" }, { status: 401 });
   if (!rateLimit(`docs:${officeId}`, 30)) return NextResponse.json({ error: "rate" }, { status: 429 });
   const file = (await request.formData().catch(() => null))?.get("file");

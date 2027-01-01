@@ -57,6 +57,7 @@ export function AccountScreen({
   microsoft,
   returned,
   invited,
+  started,
 }: {
   mode: "login" | "signup";
   /** Where to go after signing in; already checked to be on this site. */
@@ -66,6 +67,8 @@ export function AccountScreen({
   /** Error code from an earlier step. */
   returned?: string;
   invited?: boolean;
+  /** Just left their payment details: what Stripe already knows is filled in. */
+  started?: { email: string; name: string };
 }) {
   const [busy, setBusy] = useState<Provider | "form" | null>(null);
   const [error, setError] = useState(returned ? (RETURNED[returned] ?? FAILED) : "");
@@ -117,8 +120,8 @@ export function AccountScreen({
 
   return (
     <AccountFrame
-      title={mode === "login" ? <>Welkom <em>terug.</em></> : <>Aangenaam, ik ben <em>Klerk.</em></>}
-      lead={mode === "login" ? undefined : invited ? "Maak een account met het e-mailadres waarop je bent uitgenodigd." : "14 dagen gratis proberen. Opzeggen kan altijd."}
+      title={started ? <>Je bent <em>binnen.</em></> : mode === "login" ? <>Welkom <em>terug.</em></> : <>Aangenaam, ik ben <em>Klerk.</em></>}
+      lead={started ? "Je 14 dagen gratis zijn begonnen. Kies nog een wachtwoord, daarmee log je voortaan in." : invited ? "Maak een account met het e-mailadres waarop je bent uitgenodigd." : undefined}
     >
       <div className="login-card">
         {google && (
@@ -136,12 +139,12 @@ export function AccountScreen({
           {mode === "signup" && (
             <label className="field-label">
               Naam
-              <input name="name" autoComplete="name" required maxLength={80} />
+              <input name="name" autoComplete="name" required maxLength={80} defaultValue={started?.name} />
             </label>
           )}
           <label className="field-label">
             E-mailadres
-            <input name="email" type="email" autoComplete="email" required maxLength={200} />
+            <input name="email" type="email" autoComplete="email" required maxLength={200} defaultValue={started?.email} />
           </label>
           <label className="field-label">
             Wachtwoord
@@ -150,7 +153,7 @@ export function AccountScreen({
           </label>
           {error && <p className="login-error" role="alert">{error}</p>}
           <button type="submit" className="button button-dark" disabled={busy !== null}>
-            {mode === "login" ? "Inloggen" : "Account maken"}
+            {mode === "login" ? "Inloggen" : started ? "Naar mijn dashboard" : "Account maken"}
           </button>
         </form>
         {mode === "login" && (
@@ -161,8 +164,8 @@ export function AccountScreen({
       </div>
       <p className="account-switch">
         {mode === "login" ? "Nog geen account? " : "Heb je al een account? "}
-        <Link to={mode === "login" ? "/aanmelden" : "/inloggen"} search={search}>
-          {mode === "login" ? "Aanmelden" : "Inloggen"}
+        <Link to={mode === "signup" ? "/inloggen" : invited ? "/aanmelden" : "/prijzen"} search={mode === "signup" || invited ? search : undefined}>
+          {mode === "signup" ? "Inloggen" : invited ? "Aanmelden" : "Probeer 14 dagen gratis"}
         </Link>
       </p>
       {mode === "signup" && (

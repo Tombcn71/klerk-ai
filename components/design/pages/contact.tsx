@@ -22,7 +22,7 @@ function ContactPage() {
           </p>
           <h2>Zelf proberen?</h2>
           <p>Meld je aan, vul je website-adres in en Klerk leert je bedrijf kennen.</p>
-          <Link to="/aanmelden" className="button button-dark">
+          <Link to="/prijzen" className="button button-dark">
             Probeer 14 dagen gratis <ArrowUpRight size={16} />
           </Link>
           <Link to="/prijzen" className="text-link sector-pricing-link">

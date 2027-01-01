@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { requireOffice } from "@/lib/auth/session";
 import { Page } from "@/components/design/pages/dashboard-abonnement";
-import { getAccount } from "@/lib/billing/accounts";
+import { getAccount, hasAccess } from "@/lib/billing/accounts";
+import { claimByEmail } from "@/lib/billing/start";
 import { isInterval, isPlan } from "@/lib/billing/stripe";
 
 export const metadata: Metadata = {
@@ -12,7 +14,8 @@ export const metadata: Metadata = {
 };
 
 async function Billing({ searchParams }: { searchParams: PageProps<"/[lang]/dashboard/abonnement">["searchParams"] }) {
-  const { officeId, role } = await requireOffice();
+  const who = await requireOffice();
+  const { officeId, role } = who;
   if (role !== "owner") {
     return (
       <div className="dash">
@@ -24,6 +27,7 @@ async function Billing({ searchParams }: { searchParams: PageProps<"/[lang]/dash
     );
   }
   const account = await getAccount(officeId);
+  if (!hasAccess(account) && (await claimByEmail(who))) redirect("/dashboard");
   const q = await searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const plan = one(q.plan);

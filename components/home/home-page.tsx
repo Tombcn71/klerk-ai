@@ -51,7 +51,7 @@ export function HomePage({ lang }: { lang: Locale }) {
               </h1>
               <p className="hero-description">{c.hero.body}</p>
               <div className="hero-actions">
-                <Link className="button button-dark" href={localePath(lang, "/aanmelden")}>
+                <Link className="button button-dark" href={localePath(lang, "/prijzen")}>
                   {c.hero.tryButton} <ArrowUpRight size={18} />
                 </Link>
               </div>
@@ -171,7 +171,7 @@ export function HomePage({ lang }: { lang: Locale }) {
                     {c.how.titleA} <em>{c.how.titleB}</em>
                   </h2>
                 </div>
-                <Link className="text-link" href={localePath(lang, "/aanmelden")}>
+                <Link className="text-link" href={localePath(lang, "/prijzen")}>
                   {c.how.link} <ArrowUpRight size={16} />
                 </Link>
               </div>
@@ -226,7 +226,7 @@ export function HomePage({ lang }: { lang: Locale }) {
                     </span>
                   ))}
                 </div>
-                <Link className="button button-lime" href={localePath(lang, "/aanmelden")}>
+                <Link className="button button-lime" href={localePath(lang, "/prijzen")}>
                   {c.dashboard.button} <ArrowUpRight size={16} />
                 </Link>
               </div>
@@ -313,7 +313,7 @@ export function HomePage({ lang }: { lang: Locale }) {
                 <br />
                 <em>{c.final.titleB}</em>
               </h2>
-              <Link className="button button-dark" href={localePath(lang, "/aanmelden")}>
+              <Link className="button button-dark" href={localePath(lang, "/prijzen")}>
                 {c.final.button} <ArrowUpRight size={17} />
               </Link>
               <span className="final-note">{c.final.note}</span>

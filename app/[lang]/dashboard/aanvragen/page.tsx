@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { requireOffice } from "@/lib/auth/session";
+import { requireAccess } from "@/lib/billing/access";
 import { RequestCard } from "@/components/design/dashboard-views";
 import { requestsFor } from "@/lib/requests";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 async function Requests() {
-  const { officeId } = await requireOffice();
+  const { officeId } = await requireAccess();
   const list = await requestsFor(officeId);
   return (
     <div className="dash">

@@ -315,7 +315,7 @@ export function ConnectSetup({ initial }: { initial: AssistantView | null }) {
         <div className="card-heading">
           <div>
             <h2>Eerst Klerk trainen</h2>
-            <p>Klerk moet je website kennen voordat je hem kunt koppelen.</p>
+            <p>Klerk moet je website kennen voordat je kunt koppelen.</p>
           </div>
         </div>
         <div className="setup-form">

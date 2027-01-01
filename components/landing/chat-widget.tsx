@@ -87,7 +87,9 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
   useEffect(() => {
     if (!pending) return;
     if (chars < pending.text.length) {
-      const id = setTimeout(() => setChars((c) => c + 1), TYPE_SPEED);
+      // A longer answer is typed faster, so it is always there within about two seconds.
+      const step = Math.ceil(pending.text.length / 110);
+      const id = setTimeout(() => setChars((c) => c + step), TYPE_SPEED);
       return () => clearTimeout(id);
     }
     const id = setTimeout(() => {
@@ -176,7 +178,7 @@ export function ChatWidget({ t, lang }: { t: Dict; lang: Locale }) {
   /** A tapped follow-up option: "try it free" goes to the sign-up page, the rest continues the conversation. */
   function chooseFollowUp(choice: string) {
     if (choice === c0.hero.tryButton) {
-      router.push(localePath(lang, "/aanmelden"));
+      router.push(localePath(lang, "/prijzen"));
       return;
     }
     ask(choice);

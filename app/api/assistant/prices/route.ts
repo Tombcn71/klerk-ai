@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { viewer } from "@/lib/auth/session";
+import { officeWithAccess } from "@/lib/billing/access";
 import { kindOf, MAX_BYTES, priceLines } from "@/lib/extract";
 import { rateLimit } from "@/lib/demo/rate-limit";
 
@@ -7,7 +7,7 @@ export const maxDuration = 120;
 
 /** A price list (CSV, Excel, PDF or text) in; clean `Service: € price` lines out. The owner checks them before they are saved. */
 export async function POST(request: Request) {
-  const officeId = (await viewer())?.officeId;
+  const officeId = await officeWithAccess();
   if (!officeId) return NextResponse.json({ error: "auth" }, { status: 401 });
   if (!rateLimit(`prices:${officeId}`, 20)) return NextResponse.json({ error: "rate" }, { status: 429 });
   const file = (await request.formData().catch(() => null))?.get("file");

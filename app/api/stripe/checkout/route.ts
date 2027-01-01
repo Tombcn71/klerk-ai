@@ -2,56 +2,55 @@ import { NextResponse } from "next/server";
 import { viewer } from "@/lib/auth/session";
 import { getAccount, hasAccess, saveCustomer } from "@/lib/billing/accounts";
 import { isInterval, isPlan, priceFor, siteUrl, stripe } from "@/lib/billing/stripe";
+import { clientIp, rateLimit } from "@/lib/demo/rate-limit";
 import { trialDays } from "@/lib/pricing";
 
-/** Starts the Stripe Checkout (14 days free) for the office and returns its address. */
+/**
+ * Starts the Stripe Checkout (14 days free) and returns its address. Someone new comes straight from the pricing page and
+ * makes an account afterwards (/welkom); for someone who is signed in the subscription goes to their office right away.
+ */
 export async function POST(request: Request) {
-  const who = await viewer();
-  const officeId = who?.officeId;
-  if (!officeId) return NextResponse.json({ error: "auth" }, { status: 401 });
-  if (who.role !== "owner") return NextResponse.json({ error: "owner" }, { status: 403 });
+  if (!rateLimit(`checkout:${clientIp(request)}`, 30)) return NextResponse.json({ error: "rate" }, { status: 429 });
   const s = stripe();
   if (!s) return NextResponse.json({ error: "not-configured" }, { status: 503 });
 
   const body = (await request.json().catch(() => null)) as { plan?: unknown; interval?: unknown; lang?: unknown } | null;
   if (!isPlan(body?.plan) || !isInterval(body?.interval)) return NextResponse.json({ error: "invalid" }, { status: 400 });
   const lang = body?.lang === "en" ? "en" : "nl";
-  const prefix = lang === "en" ? "/en" : "";
+  const site = `${siteUrl(request)}${lang === "en" ? "/en" : ""}`;
 
-  const account = await getAccount(officeId);
-  // Someone with a running subscription changes plan in the Stripe portal, not through a second checkout.
-  if (hasAccess(account)) return NextResponse.json({ error: "has-subscription" }, { status: 409 });
+  const who = await viewer();
+  const officeId = who?.officeId ?? undefined;
+  if (who && (!officeId || who.role !== "owner")) return NextResponse.json({ error: "owner" }, { status: 403 });
+
+  let customer: string | undefined;
+  if (who && officeId) {
+    const account = await getAccount(officeId);
+    // Someone with a running subscription changes plan in the Stripe portal, not through a second checkout.
+    if (hasAccess(account)) return NextResponse.json({ error: "has-subscription" }, { status: 409 });
+    customer = account?.customerId ?? undefined;
+    if (!customer) {
+      customer = (await s.customers.create({ email: who.email, name: who.name || undefined, metadata: { office_id: officeId } })).id;
+      await saveCustomer(officeId, customer);
+    }
+  }
 
   const price = await priceFor(s, body.plan, body.interval);
   if (!price) return NextResponse.json({ error: "no-price" }, { status: 500 });
 
-  let customerId = account?.customerId ?? null;
-  if (!customerId) {
-    const customer = await s.customers.create({
-      email: who.email,
-      name: who.name || undefined,
-      metadata: { office_id: officeId },
-    });
-    customerId = customer.id;
-    await saveCustomer(officeId, customerId);
-  }
-
-  const base = siteUrl(request);
   const session = await s.checkout.sessions.create({
     mode: "subscription",
-    customer: customerId,
     line_items: [{ price, quantity: 1 }],
-    subscription_data: { trial_period_days: trialDays, metadata: { office_id: officeId } },
-    client_reference_id: officeId,
+    subscription_data: { trial_period_days: trialDays, ...(officeId && { metadata: { office_id: officeId } }) },
+    ...(customer && { customer, client_reference_id: officeId, customer_update: { name: "auto", address: "auto" } }),
     locale: lang,
     allow_promotion_codes: true,
     billing_address_collection: "required",
     // Stripe Tax works out the VAT: reverse charge (0%) for a business with a valid VAT number, the set rate otherwise.
     automatic_tax: { enabled: true },
     tax_id_collection: { enabled: true },
-    customer_update: { name: "auto", address: "auto" },
-    success_url: `${base}${prefix}/dashboard/abonnement?status=success`,
-    cancel_url: `${base}${prefix}/dashboard/abonnement?status=cancelled`,
+    success_url: officeId ? `${site}/dashboard/abonnement?status=success` : `${site}/welkom?start={CHECKOUT_SESSION_ID}`,
+    cancel_url: officeId ? `${site}/dashboard/abonnement?status=cancelled` : `${site}/prijzen`,
   });
   return NextResponse.json({ url: session.url });
 }

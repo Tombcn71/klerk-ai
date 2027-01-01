@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { viewer } from "@/lib/auth/session";
+import { officeWithAccess } from "@/lib/billing/access";
 import { getAssistantForOffice, saveAssistant, updateSettings, type Position } from "@/lib/assistants";
 import { buildFromUrl } from "@/lib/demo/build";
 import { rateLimit } from "@/lib/demo/rate-limit";
@@ -27,7 +28,7 @@ export async function GET() {
 
 /** Reads the website and creates (or rebuilds) the office's assistant. */
 export async function POST(request: Request) {
-  const officeId = (await viewer())?.officeId;
+  const officeId = await officeWithAccess();
   if (!officeId) return NextResponse.json({ error: "auth" }, { status: 401 });
   if (!rateLimit(`assistant:${officeId}`, 20)) return NextResponse.json({ error: "rate" }, { status: 429 });
 
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
 
 /** Settings: button name, corner, prices and where requests are mailed. */
 export async function PATCH(request: Request) {
-  const officeId = (await viewer())?.officeId;
+  const officeId = await officeWithAccess();
   if (!officeId) return NextResponse.json({ error: "auth" }, { status: 401 });
   const body = (await request.json().catch(() => null)) as { assistantName?: unknown; position?: unknown; prices?: unknown; notifyEmail?: unknown } | null;
   const position: Position | undefined = body?.position === "left" || body?.position === "right" ? body.position : undefined;

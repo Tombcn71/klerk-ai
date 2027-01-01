@@ -19,8 +19,8 @@ const navigation = [
 
 const adminNavigation = [
   { to: "/admin", name: "Klanten", icon: Users },
-  { to: "/admin/bellen", name: "Bedrijven bellen", icon: Phone },
   { to: "/admin/demo", name: "Demo", icon: MonitorPlay },
+  { to: "/admin/leads", name: "Leads", icon: Phone },
 ] as const;
 
 export function SaasLayout({ children, admin = false }: { children: ReactNode; admin?: boolean }) {

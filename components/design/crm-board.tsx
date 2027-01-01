@@ -40,7 +40,7 @@ export function CrmBoard({ links, prospects, days, today, tomorrow }: { /** Webs
   return (
     <div className="dash">
       <header className="dash-head">
-        <h1>Bedrijven bellen</h1>
+        <h1>Leads</h1>
         <p>Dit heb je vandaag gedaan.</p>
       </header>
 

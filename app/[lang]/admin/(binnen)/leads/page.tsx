@@ -7,7 +7,7 @@ import { dutchDay, hostOf } from "@/lib/crm";
 import { listDemos } from "@/lib/demos";
 import { lastDays, listProspects } from "@/lib/prospects";
 
-export const metadata: Metadata = { title: "Bedrijven bellen — Klerk AI", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Leads — Klerk AI", robots: { index: false, follow: false } };
 
 async function Crm() {
   await requireAdmin();

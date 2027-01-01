@@ -58,7 +58,7 @@ export function DemoMaker({ demos, site }: { demos: Demo[]; site: string }) {
     <div className="dash">
       <header className="dash-head">
         <h1>Demo</h1>
-        <p>Vul een website in. Je krijgt een link met Klerk op die website. Het bedrijf komt ook in je bellijst.</p>
+        <p>Vul een website in. Je krijgt een link met Klerk op die website. Het bedrijf komt ook bij je leads.</p>
       </header>
 
       <section className="dash-card">

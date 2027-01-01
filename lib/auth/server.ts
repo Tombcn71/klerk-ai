@@ -103,7 +103,9 @@ export const auth = betterAuth({
       disableOrganizationDeletion: true,
       requireEmailVerificationOnInvitation: true,
       invitationExpiresIn: 60 * 60 * 24 * 7,
-      invitationLimit: 20,
+      // As many colleagues as an office wants. Only open invitations have a limit, so nobody can use this to send bulk mail.
+      membershipLimit: 100_000,
+      invitationLimit: 100,
       schema: {
         organization: { modelName: "klerk_offices" },
         member: { modelName: "klerk_office_members" },

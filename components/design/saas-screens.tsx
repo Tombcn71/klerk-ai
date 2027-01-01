@@ -27,8 +27,8 @@ const titles: Record<Screen, { title: string; subtitle: string }> = {
     subtitle: "Koppel je agenda en zet Klerk op je website.",
   },
   look: {
-    title: "Uiterlijk",
-    subtitle: "Zo ziet je assistent eruit op je website.",
+    title: "Klerks uiterlijk",
+    subtitle: "Zo ziet Klerk eruit op je website.",
   },
   billing: {
     title: "Je abonnement",

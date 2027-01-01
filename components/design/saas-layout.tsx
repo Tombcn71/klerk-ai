@@ -13,7 +13,7 @@ const navigation = [
   { to: "/dashboard/aanvragen", name: "Aanvragen", icon: CalendarCheck },
   { to: "/dashboard/train", name: "Train Klerk AI", icon: Sparkles },
   { to: "/dashboard/assistent", name: "Koppelingen", icon: Globe2 },
-  { to: "/dashboard/uiterlijk", name: "Uiterlijk", icon: Palette },
+  { to: "/dashboard/uiterlijk", name: "Klerks uiterlijk", icon: Palette },
 ] as const;
 
 export function SaasLayout({ children }: { children: ReactNode }) {

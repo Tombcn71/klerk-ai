@@ -6,7 +6,7 @@ import { SaasScreen } from "@/components/design/saas-screens";
 import { assistantView, getAssistantForOffice } from "@/lib/assistants";
 
 export const metadata: Metadata = {
-  title: "Uiterlijk — Klerk AI",
+  title: "Klerks uiterlijk — Klerk AI",
   description: "Naam, kleur en foto van je assistent.",
   robots: { index: false, follow: false },
 };

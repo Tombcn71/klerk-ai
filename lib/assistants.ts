@@ -3,6 +3,7 @@ import { db } from "@/lib/demo/db";
 import type { DemoData } from "@/lib/demo/types";
 import { documentsText } from "@/lib/files";
 import { getDictionary } from "@/lib/i18n";
+import { DEFAULT_BRAND, isColor } from "@/lib/theme";
 
 export type Position = "left" | "right";
 
@@ -17,11 +18,13 @@ export type Assistant = {
   /** Public key in the script tag; says which assistant to show, nothing more. */
   key: string;
   siteUrl: string;
-  /** Name shown on the button ("Stel {name} een vraag"); empty means Klerk. */
+  /** Name shown on the button ("Stel {name} een vraag"); empty means the name of the business. */
   assistantName: string;
   position: Position;
   /** The line at the top of the chat, next to the picture; empty means the standard line. */
   title: string;
+  /** Colour of the button and the top of the chat (#rrggbb); empty means the colour of the website. */
+  color: string;
   /** A small square picture as a data URL, shown in the button and the chat; empty means the sparkles. */
   photo: string;
   /** When the widget was first loaded on a website other than ours. */
@@ -54,6 +57,7 @@ function ensureTable(): Promise<void> {
     .then(() => sql`alter table klerk_assistants add column if not exists prices text not null default ''`)
     .then(() => sql`alter table klerk_assistants add column if not exists notify_email text not null default ''`)
     .then(() => sql`alter table klerk_assistants add column if not exists title text not null default ''`)
+    .then(() => sql`alter table klerk_assistants add column if not exists color text not null default ''`)
     .then(() => sql`alter table klerk_assistants add column if not exists photo text not null default ''`)
     .then(() => sql`alter table klerk_assistants add column if not exists installed_at timestamptz`)
     .then(() => undefined)
@@ -71,6 +75,7 @@ type Row = {
   assistant_name: string;
   position: string;
   title: string;
+  color: string;
   photo: string;
   installed_at: Date | null;
   prices: string;
@@ -86,6 +91,7 @@ const toAssistant = (r: Row): Assistant => ({
   assistantName: r.assistant_name,
   position: r.position === "left" ? "left" : "right",
   title: r.title ?? "",
+  color: r.color ?? "",
   photo: r.photo ?? "",
   installedAt: r.installed_at ?? null,
   prices: r.prices ?? "",
@@ -93,15 +99,22 @@ const toAssistant = (r: Row): Assistant => ({
   data: r.data,
 });
 
+/** On the button when the customer chose no name: the business itself, or "ons" when that would not fit. */
+export const defaultName = (a: Assistant) => (a.data.site.name.length <= 16 ? a.data.site.name : "ons");
+
 /** What the dashboard shows and edits; never the knowledge itself. */
 export const assistantView = (a: Assistant) => ({
   key: a.key,
   siteUrl: a.siteUrl,
   name: a.data.site.name,
   assistantName: a.assistantName,
+  defaultName: defaultName(a),
   position: a.position,
   title: a.title,
   defaultTitle: getDictionary("nl").demo.chat.ask,
+  greeting: a.data.greeting,
+  color: a.color,
+  defaultColor: isColor(a.data.brand) ? a.data.brand : DEFAULT_BRAND,
   photo: a.photo,
   installed: a.installedAt !== null,
   prices: a.prices,
@@ -147,7 +160,7 @@ export async function saveAssistant(officeId: string, siteUrl: string, data: Dem
   return toAssistant(row);
 }
 
-export async function updateSettings(officeId: string, settings: { assistantName?: string; position?: Position; title?: string; photo?: string; prices?: string; notifyEmail?: string }): Promise<void> {
+export async function updateSettings(officeId: string, settings: { assistantName?: string; position?: Position; title?: string; color?: string; photo?: string; prices?: string; notifyEmail?: string }): Promise<void> {
   const sql = db();
   if (!sql) return;
   await ensureTable();
@@ -157,6 +170,8 @@ export async function updateSettings(officeId: string, settings: { assistantName
     await sql`update klerk_assistants set position = ${settings.position}, updated_at = now() where user_id = ${officeId}`;
   if (settings.title !== undefined)
     await sql`update klerk_assistants set title = ${settings.title.slice(0, 30)}, updated_at = now() where user_id = ${officeId}`;
+  if (settings.color !== undefined)
+    await sql`update klerk_assistants set color = ${settings.color}, updated_at = now() where user_id = ${officeId}`;
   if (settings.photo !== undefined)
     await sql`update klerk_assistants set photo = ${settings.photo}, updated_at = now() where user_id = ${officeId}`;
   if (settings.prices !== undefined)

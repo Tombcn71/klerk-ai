@@ -2,25 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, FileText, Globe2, Loader2, Sparkles, Trash2, Upload } from "lucide-react";
-import { Link } from "./link";
 import { CalendarSetup } from "./calendar-setup";
 import { toast } from "./toast";
 import { useBackToOverview } from "./use-back-to-overview";
+import { patchAssistant } from "./patch-assistant";
+import { TrainFirst } from "./train-first";
 import type { AssistantView } from "@/lib/assistants";
-import { smallPhoto } from "@/lib/small-photo";
 
 export type { AssistantView };
 
-type Patch = Partial<Pick<AssistantView, "position" | "assistantName" | "title" | "photo" | "prices" | "notifyEmail">>;
-
 /** Customers always load the widget from the live site, wherever the dashboard is opened. */
 const SITE = "https://www.klerkai.nl";
-
-async function patchAssistant(body: Patch): Promise<AssistantView | null> {
-  const res = await fetch("/api/assistant", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  const json = (await res.json().catch(() => null)) as { assistant?: AssistantView | null } | null;
-  return res.ok && json?.assistant ? json.assistant : null;
-}
 
 const ERRORS: Record<string, string> = {
   size: "Dit bestand is te groot (maximaal 5 MB).",
@@ -300,47 +292,10 @@ export function ConnectSetup({ initial }: { initial: AssistantView | null }) {
   const backToOverview = useBackToOverview();
   const [assistant, setAssistant] = useState<AssistantView | null>(initial);
   const [copied, setCopied] = useState(false);
-  const [name, setName] = useState(initial?.assistantName ?? "");
-  const [title, setTitle] = useState(initial?.title ?? "");
-  const [photo, setPhoto] = useState(initial?.photo ?? "");
-  const [position, setPosition] = useState(initial?.position ?? "right");
-  const [saving, setSaving] = useState(false);
-  const photoInput = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState(initial?.notifyEmail ?? "");
 
   if (!assistant) {
-    return (
-      <article className="saas-card setup-card">
-        <div className="card-heading">
-          <div>
-            <h2>Eerst Klerk trainen</h2>
-            <p>Klerk moet je website kennen voordat je kunt koppelen.</p>
-          </div>
-        </div>
-        <div className="setup-form">
-          <Link className="button button-dark" to="/dashboard/train">
-            <Sparkles size={16} /> Train Klerk AI
-          </Link>
-        </div>
-      </article>
-    );
-  }
-
-  async function pickPhoto(file: File) {
-    const small = await smallPhoto(file);
-    if (small) setPhoto(small);
-    else toast("Deze foto kan ik niet openen. Kies een JPG of PNG.", "error");
-  }
-
-  async function saveLook() {
-    setSaving(true);
-    const a = await patchAssistant({ position, assistantName: name, title, photo }).catch(() => null);
-    setSaving(false);
-    toast(a ? "Opgeslagen. Zo ziet Klerk er nu uit op je website." : "Opslaan is niet gelukt. Probeer het nog eens.", a ? "ok" : "error");
-    if (a) {
-      setAssistant(a);
-      backToOverview();
-    }
+    return <TrainFirst />;
   }
 
   const snippet = `<script src="${SITE}/widget.js" data-key="${assistant.key}" async></script>`;
@@ -420,80 +375,6 @@ export function ConnectSetup({ initial }: { initial: AssistantView | null }) {
             "Staat de regel op je website? Open je website dan één keer, dan ziet Klerk dat het gelukt is."
           )}
         </p>
-      </article>
-
-      <article className="saas-card setup-card">
-        <div className="card-heading">
-          <div>
-            <h2>4. Zo ziet Klerk eruit</h2>
-            <p>Wat je leeg laat, vult Klerk zelf in.</p>
-          </div>
-        </div>
-        <div className="setup-options">
-          <div>
-            <strong>Naam</strong>
-            <div className="setup-form">
-              <input type="text" value={name} placeholder="Klerk" maxLength={40} onChange={(e) => setName(e.target.value)} aria-label="Naam van de assistent" />
-            </div>
-            <small>De knop zegt: &ldquo;Stel {name.trim() || "Klerk"} een vraag&rdquo;.</small>
-          </div>
-          <div>
-            <strong>Tekst bovenaan de chat</strong>
-            <div className="setup-form">
-              <input type="text" value={title} placeholder={assistant.defaultTitle} maxLength={30} onChange={(e) => setTitle(e.target.value)} aria-label="Tekst bovenaan de chat" />
-            </div>
-            <small>{title.trim() ? "Deze tekst staat naast je foto of de sterretjes." : <>Standaard: &ldquo;{assistant.defaultTitle}&rdquo;</>}</small>
-          </div>
-          <div>
-            <strong>Foto</strong>
-            <div className="setup-photo">
-              <span className="setup-avatar">
-                {photo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photo} alt="Je foto" />
-                ) : (
-                  <Sparkles size={22} />
-                )}
-              </span>
-              <input
-                ref={photoInput}
-                type="file"
-                accept="image/*"
-                hidden
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  e.target.value = "";
-                  if (f) void pickPhoto(f);
-                }}
-              />
-              <button className="button button-outline" onClick={() => photoInput.current?.click()}>
-                <Upload size={15} /> {photo ? "Andere foto" : "Foto kiezen"}
-              </button>
-              {photo && (
-                <button className="button button-outline" onClick={() => setPhoto("")}>
-                  <Trash2 size={15} /> Weghalen
-                </button>
-              )}
-            </div>
-            <small>{photo ? "Deze foto staat op de knop en boven het gesprek." : "Standaard: de sterretjes."}</small>
-          </div>
-          <div>
-            <strong>Waar staat de knop op een computer?</strong>
-            <div className="segmented" role="group" aria-label="Plek van de knop">
-              {(["left", "right"] as const).map((side) => (
-                <button key={side} className={position === side ? "active" : ""} onClick={() => setPosition(side)} aria-pressed={position === side}>
-                  {side === "left" ? "Links onder" : "Rechts onder"}
-                </button>
-              ))}
-            </div>
-            <small>Op een telefoon staat de knop altijd in het midden.</small>
-          </div>
-          <div className="setup-form">
-            <button className="button button-dark" onClick={() => void saveLook()} disabled={saving}>
-              {saving ? <Loader2 size={15} className="spin" /> : "Opslaan"}
-            </button>
-          </div>
-        </div>
       </article>
     </div>
   );

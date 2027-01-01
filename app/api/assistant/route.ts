@@ -5,6 +5,7 @@ import { assistantView, getAssistantForOffice, saveAssistant, updateSettings, va
 import { buildFromUrl } from "@/lib/demo/build";
 import { rateLimit } from "@/lib/demo/rate-limit";
 import { normalizeUrl } from "@/lib/demo/safe-fetch";
+import { isColor } from "@/lib/theme";
 
 export const maxDuration = 180;
 
@@ -32,20 +33,22 @@ export async function POST(request: Request) {
   return NextResponse.json({ assistant: assistantView(a) });
 }
 
-/** Settings: name, title, picture, corner, prices and where requests are mailed. */
+/** Settings: name, title, colour, picture, corner, prices and where requests are mailed. */
 export async function PATCH(request: Request) {
   const officeId = await officeWithAccess();
   if (!officeId) return NextResponse.json({ error: "auth" }, { status: 401 });
-  const body = (await request.json().catch(() => null)) as { assistantName?: unknown; position?: unknown; title?: unknown; photo?: unknown; prices?: unknown; notifyEmail?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { assistantName?: unknown; position?: unknown; title?: unknown; color?: unknown; photo?: unknown; prices?: unknown; notifyEmail?: unknown } | null;
   const position: Position | undefined = body?.position === "left" || body?.position === "right" ? body.position : undefined;
   const assistantName = typeof body?.assistantName === "string" ? body.assistantName.trim() : undefined;
   const title = typeof body?.title === "string" ? body.title.replace(/\s+/g, " ").trim() : undefined;
+  const color = typeof body?.color === "string" ? body.color : undefined;
+  if (color && !isColor(color)) return NextResponse.json({ error: "color" }, { status: 400 });
   const photo = typeof body?.photo === "string" ? body.photo : undefined;
   if (photo !== undefined && !validPhoto(photo)) return NextResponse.json({ error: "photo" }, { status: 400 });
   const prices = typeof body?.prices === "string" ? body.prices : undefined;
   const email = typeof body?.notifyEmail === "string" ? body.notifyEmail.trim() : undefined;
   if (email && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email)) return NextResponse.json({ error: "email" }, { status: 400 });
-  await updateSettings(officeId, { assistantName, position, title, photo, prices, notifyEmail: email });
+  await updateSettings(officeId, { assistantName, position, title, color, photo, prices, notifyEmail: email });
   const a = await getAssistantForOffice(officeId);
   return NextResponse.json({ assistant: a ? assistantView(a) : null });
 }

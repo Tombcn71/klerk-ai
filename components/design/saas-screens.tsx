@@ -14,8 +14,9 @@ import {
 } from "lucide-react";
 import { Switch } from "./ui/switch";
 import { ConnectSetup, TrainSetup, type AssistantView } from "./assistant-setup";
+import { LookSetup } from "./look-setup";
 
-type Screen = "train" | "connect" | "billing";
+type Screen = "train" | "connect" | "look" | "billing";
 const titles: Record<Screen, { title: string; subtitle: string }> = {
   train: {
     title: "Train Klerk AI",
@@ -24,6 +25,10 @@ const titles: Record<Screen, { title: string; subtitle: string }> = {
   connect: {
     title: "Koppelingen",
     subtitle: "Koppel je agenda en zet Klerk op je website.",
+  },
+  look: {
+    title: "Uiterlijk",
+    subtitle: "Zo ziet je assistent eruit op je website.",
   },
   billing: {
     title: "Je abonnement",
@@ -47,7 +52,7 @@ export function SaasScreen({
         <h1>{info.title}</h1>
         <p>{info.subtitle}</p>
       </header>
-      {screen === "train" ? <TrainSetup initial={assistant ?? null} /> : screen === "connect" ? <ConnectSetup key={assistant?.key ?? "untrained"} initial={assistant ?? null} /> : <Billing {...billing} />}
+      {screen === "train" ? <TrainSetup initial={assistant ?? null} /> : screen === "connect" ? <ConnectSetup key={assistant?.key ?? "untrained"} initial={assistant ?? null} /> : screen === "look" ? <LookSetup initial={assistant ?? null} /> : <Billing {...billing} />}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { after } from "next/server";
-import { getAssistantByKey, knowledgeFor, markInstalled } from "@/lib/assistants";
+import { defaultName, getAssistantByKey, knowledgeFor, markInstalled } from "@/lib/assistants";
 import { getAccount, hasAccess } from "@/lib/billing/accounts";
 import { EmbedChat } from "@/components/landing/embed-chat";
 import { getDictionary } from "@/lib/i18n";
@@ -37,9 +37,9 @@ async function Embed({ params, searchParams }: { params: PageProps<"/embed/[key]
   const labels = getDictionary("nl").demo.chat;
   return (
     <EmbedChat
-      data={{ ...data, knowledge: await knowledgeFor(assistant) }}
+      data={{ ...data, brand: assistant.color || data.brand, knowledge: await knowledgeFor(assistant) }}
       assistantKey={assistant.key}
-      assistantName={assistant.assistantName}
+      assistantName={assistant.assistantName || defaultName(assistant)}
       photo={assistant.photo}
       side={side}
       device={device}

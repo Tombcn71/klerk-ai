@@ -3,8 +3,8 @@
 import { useCallback } from "react";
 import type { Dict } from "@/lib/i18n";
 import type { DemoData } from "@/lib/demo/types";
+import { themeVars } from "@/lib/theme";
 import { DemoChat } from "./demo-chat";
-import { themeVars } from "./demo-stage";
 
 // A question about costs never leads: information about the business comes first.
 const isAboutCost = (q: string) => /tarie|prijs|prijz|kost|precio|tarifa|price|pricing|cost|fees|rates|honorar/i.test(q);

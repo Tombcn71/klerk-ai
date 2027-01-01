@@ -6,13 +6,14 @@ import { Toaster } from "./toast";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { CalendarCheck, CreditCard, ChevronUp, Globe2, LogOut, LayoutDashboard, Menu, MessageSquare, Sparkles, Users, X } from "lucide-react";
+import { CalendarCheck, CreditCard, ChevronUp, Globe2, LogOut, LayoutDashboard, Menu, MessageSquare, Palette, Sparkles, Users, X } from "lucide-react";
 
 const navigation = [
   { to: "/dashboard", name: "Overzicht", icon: LayoutDashboard },
   { to: "/dashboard/aanvragen", name: "Aanvragen", icon: CalendarCheck },
   { to: "/dashboard/train", name: "Train Klerk AI", icon: Sparkles },
   { to: "/dashboard/assistent", name: "Koppelingen", icon: Globe2 },
+  { to: "/dashboard/uiterlijk", name: "Uiterlijk", icon: Palette },
 ] as const;
 
 export function SaasLayout({ children }: { children: ReactNode }) {

@@ -1,11 +1,12 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Mic, SendHorizontal, Sparkles, X } from "lucide-react";
+import { Mic, SendHorizontal, X } from "lucide-react";
 import { getRecognition, type Recognition } from "@/lib/speech";
 import { speechLocales, type Dict, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { Appointment } from "@/lib/demo/appointment";
+import { ChatTop, PillFace, pillLook } from "./chat-look";
 import { CalendarCard } from "./calendar-card";
 import { Waveform } from "./waveform";
 
@@ -23,12 +24,6 @@ const FORM_TEXT = {
   nl: { name: "Volledige naam", email: "E-mailadres", phone: "Telefoonnummer", send: "Bevestigen", invalid: "Controleer je gegevens.", n: "Naam", e: "E-mail", p: "Telefoon" },
   en: { name: "Full name", email: "Email address", phone: "Phone number", send: "Confirm", invalid: "Please check your details.", n: "Name", e: "Email", p: "Phone" },
 } as const;
-
-/** In the button: the customer's own picture, or the sparkles. Negative margins keep the button the same height. */
-function PillIcon({ photo }: { photo?: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return photo ? <img src={photo} alt="" className="relative -my-2 -ml-3 size-9 shrink-0 rounded-full object-cover" /> : <Sparkles className="relative size-5 shrink-0" />;
-}
 
 export function DemoChat({
   name,
@@ -300,14 +295,9 @@ export function DemoChat({
           <button
             onClick={() => openChat()}
             aria-label={labels.open}
-            className="relative flex max-w-[min(22rem,calc(100vw-2rem))] items-center gap-2.5 overflow-hidden rounded-full bg-(--demo-brand) px-6 py-3.5 font-semibold whitespace-nowrap text-(--demo-on) shadow-[0_16px_34px_-8px_rgba(0,0,0,0.55),0_5px_12px_rgba(0,0,0,0.25)] ring-1 ring-black/10 hover:shadow-[0_20px_40px_-8px_rgba(0,0,0,0.65),0_6px_14px_rgba(0,0,0,0.28)] transition hover:scale-105"
+            className={cn(pillLook, "px-6 hover:shadow-[0_20px_40px_-8px_rgba(0,0,0,0.65),0_6px_14px_rgba(0,0,0,0.28)] transition hover:scale-105")}
           >
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-linear-to-r from-transparent via-white/50 to-transparent motion-reduce:hidden"
-            />
-            <PillIcon photo={photo} />
-            <span className="relative truncate">{pill}</span>
+            <PillFace photo={photo} text={pill} />
           </button>
         </div>
       </div>
@@ -337,14 +327,9 @@ export function DemoChat({
           <button
             onClick={() => (fresh ? setMobileBubbles((v) => !v) : openChat())}
             aria-label={labels.open}
-            className="animate-in fade-in zoom-in-75 relative flex max-w-[min(22rem,calc(100vw-2rem))] items-center gap-2.5 overflow-hidden rounded-full bg-(--demo-brand) px-5 py-3.5 font-semibold whitespace-nowrap text-(--demo-on) shadow-[0_16px_34px_-8px_rgba(0,0,0,0.55),0_5px_12px_rgba(0,0,0,0.25)] ring-1 ring-black/10 hover:shadow-[0_20px_40px_-8px_rgba(0,0,0,0.65),0_6px_14px_rgba(0,0,0,0.28)] duration-500 [animation-delay:1000ms] [animation-fill-mode:backwards]"
+            className={cn(pillLook, "animate-in fade-in zoom-in-75 px-5 hover:shadow-[0_20px_40px_-8px_rgba(0,0,0,0.65),0_6px_14px_rgba(0,0,0,0.28)] duration-500 [animation-delay:1000ms] [animation-fill-mode:backwards]")}
           >
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-linear-to-r from-transparent via-white/50 to-transparent motion-reduce:hidden"
-            />
-            {mobileBubbles ? <X className="relative size-5 shrink-0" /> : <PillIcon photo={photo} />}
-            <span className="relative truncate">{pill}</span>
+            <PillFace photo={photo} text={pill} icon={mobileBubbles ? <X className="relative size-5 shrink-0" /> : undefined} />
           </button>
         </div>
       </>
@@ -360,25 +345,7 @@ export function DemoChat({
         !device && cn("inset-x-3 bottom-3 h-[78dvh] max-h-[40rem] md:inset-x-auto md:bottom-6 md:h-[36rem] md:w-[26rem]", left ? "md:left-6" : "md:right-6"),
       )}
     >
-      <div className="relative flex items-center gap-4 overflow-hidden bg-linear-to-r from-(--demo-brand) to-(--demo-light) px-5 py-4 text-(--demo-on)">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 w-1/4 animate-shimmer bg-linear-to-r from-transparent via-white/25 to-transparent motion-reduce:hidden"
-        />
-        <div className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-(--demo-brand)">
-          {photo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo} alt="" className="size-full rounded-full object-cover" />
-          ) : (
-            <Sparkles className="size-5" />
-          )}
-        </div>
-        <div className="relative min-w-0 flex-1">
-          <p className="truncate text-lg leading-tight font-bold">{labels.ask}</p>
-          <p className="truncate text-xs opacity-80">
-            {labels.titlePrefix} · {name}
-          </p>
-        </div>
+      <ChatTop photo={photo} title={labels.ask} line={`${labels.titlePrefix} · ${name}`}>
         <button
           onClick={() => setOpen(false)}
           aria-label={labels.close}
@@ -386,7 +353,7 @@ export function DemoChat({
         >
           <X className="size-5" />
         </button>
-      </div>
+      </ChatTop>
 
       <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 py-5 text-[0.95rem] bg-(--demo-soft)/45">
         {messages.map((m, i) => (

@@ -2083,6 +2083,35 @@
     font-size: 15.5px;
     color: var(--muted-foreground);
   }
+  .look {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+    gap: 28px;
+    align-items: start;
+  }
+  .look-example {
+    position: sticky;
+    top: 24px;
+    display: grid;
+    gap: 16px;
+  }
+  @media (max-width: 1080px) {
+    .look {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .look-example {
+      position: static;
+    }
+  }
+  .setup-color {
+    width: 64px;
+    height: 42px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--card);
+    cursor: pointer;
+  }
   .setup-photo {
     display: flex;
     align-items: center;

@@ -1,8 +1,22 @@
 import { Suspense } from "react";
-import { getAssistantByKey, knowledgeFor } from "@/lib/assistants";
+import { headers } from "next/headers";
+import { after } from "next/server";
+import { getAssistantByKey, knowledgeFor, markInstalled } from "@/lib/assistants";
 import { getAccount, hasAccess } from "@/lib/billing/accounts";
 import { EmbedChat } from "@/components/landing/embed-chat";
 import { getDictionary } from "@/lib/i18n";
+
+/** Loaded inside another website, so not on our own site, on a test address or opened directly. */
+async function onCustomerSite(): Promise<boolean> {
+  const h = await headers();
+  if (h.get("sec-fetch-dest") !== "iframe") return false;
+  try {
+    const host = new URL(h.get("referer") ?? "").hostname;
+    return !/^(localhost|127\.0\.0\.1|(.+\.)?klerkai\.nl)$/.test(host);
+  } catch {
+    return true; // the website hides its address
+  }
+}
 
 async function Embed({ params, searchParams }: { params: PageProps<"/embed/[key]">["params"]; searchParams: PageProps<"/embed/[key]">["searchParams"] }) {
   const { key } = await params;
@@ -13,6 +27,8 @@ async function Embed({ params, searchParams }: { params: PageProps<"/embed/[key]
   // The widget only shows while the owner's trial or subscription is running.
   if (!hasAccess(await getAccount(assistant.officeId))) return null;
 
+  if (!assistant.installedAt && (await onCustomerSite())) after(() => markInstalled(assistant.id));
+
   // The script tag can choose the corner (data-position); otherwise the dashboard setting counts.
   const p = one(q.p);
   const side = p === "left" || p === "right" ? p : assistant.position;
@@ -20,9 +36,10 @@ async function Embed({ params, searchParams }: { params: PageProps<"/embed/[key]
   const { data } = assistant;
   return (
     <EmbedChat
-      data={{ ...data, knowledge: await knowledgeFor(assistant) }}
+      data={{ ...data, greeting: assistant.greeting || data.greeting, knowledge: await knowledgeFor(assistant) }}
       assistantKey={assistant.key}
       assistantName={assistant.assistantName}
+      photo={assistant.photo}
       side={side}
       device={device}
       labels={getDictionary("nl").demo.chat}

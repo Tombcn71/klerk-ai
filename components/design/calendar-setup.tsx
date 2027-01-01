@@ -5,6 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2 } from "lucide-react";
 import { toast } from "./toast";
+import { useBackToOverview } from "./use-back-to-overview";
 
 type Kind = "phone" | "office" | "video" | "onsite";
 type Settings = { days: number[]; startHour: number; endHour: number; minutes: number; mode: "direct" | "ask"; kinds: Kind[]; address: string; videoLink: string };
@@ -30,6 +31,7 @@ const LOGO = { google: <GoogleLogo />, microsoft: <MicrosoftLogo /> };
 
 export function CalendarSetup() {
   const router = useRouter();
+  const backToOverview = useBackToOverview();
   const [view, setView] = useState<View | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [busy, setBusy] = useState(false);
@@ -58,6 +60,7 @@ export function CalendarSetup() {
     const res = await fetch("/api/calendar", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(settings) });
     setBusy(false);
     toast(res.ok ? "Je agenda-instellingen zijn opgeslagen." : "Opslaan is niet gelukt. Probeer het nog eens.", res.ok ? "ok" : "error");
+    if (res.ok) backToOverview();
   }
 
   async function disconnect() {
@@ -75,7 +78,7 @@ export function CalendarSetup() {
   const change = (patch: Partial<Settings>) => setSettings((s) => (s ? { ...s, ...patch } : s));
 
   return (
-    <article className="saas-card setup-card">
+    <article className="saas-card setup-card" id="agenda">
       <div className="card-heading">
         <div>
           <h2>2. Koppel je agenda</h2>

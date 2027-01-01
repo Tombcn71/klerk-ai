@@ -24,10 +24,17 @@ const FORM_TEXT = {
   en: { name: "Full name", email: "Email address", phone: "Phone number", send: "Confirm", invalid: "Please check your details.", n: "Name", e: "Email", p: "Phone" },
 } as const;
 
+/** In the button: the customer's own picture, or the sparkles. Negative margins keep the button the same height. */
+function PillIcon({ photo }: { photo?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return photo ? <img src={photo} alt="" className="relative -my-2 -ml-3 size-9 shrink-0 rounded-full object-cover" /> : <Sparkles className="relative size-5 shrink-0" />;
+}
+
 export function DemoChat({
   name,
   assistantName,
   assistantKey,
+  photo,
   greeting,
   quickReplies,
   knowledge,
@@ -41,6 +48,8 @@ export function DemoChat({
   assistantName?: string;
   /** Set on a customer's own website: the server then looks up the knowledge and where requests go. */
   assistantKey?: string;
+  /** The customer's own picture; without it the sparkles are shown. */
+  photo?: string;
   greeting: string;
   quickReplies: string[];
   knowledge: string;
@@ -297,7 +306,7 @@ export function DemoChat({
               aria-hidden
               className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-linear-to-r from-transparent via-white/50 to-transparent motion-reduce:hidden"
             />
-            <Sparkles className="relative size-5 shrink-0" />
+            <PillIcon photo={photo} />
             <span className="relative truncate">{pill}</span>
           </button>
         </div>
@@ -334,7 +343,7 @@ export function DemoChat({
               aria-hidden
               className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-linear-to-r from-transparent via-white/50 to-transparent motion-reduce:hidden"
             />
-            {mobileBubbles ? <X className="relative size-5 shrink-0" /> : <Sparkles className="relative size-5 shrink-0" />}
+            {mobileBubbles ? <X className="relative size-5 shrink-0" /> : <PillIcon photo={photo} />}
             <span className="relative truncate">{pill}</span>
           </button>
         </div>
@@ -357,7 +366,12 @@ export function DemoChat({
           className="pointer-events-none absolute inset-y-0 left-0 w-1/4 animate-shimmer bg-linear-to-r from-transparent via-white/25 to-transparent motion-reduce:hidden"
         />
         <div className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-(--demo-brand)">
-          <Sparkles className="size-5" />
+          {photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photo} alt="" className="size-full rounded-full object-cover" />
+          ) : (
+            <Sparkles className="size-5" />
+          )}
         </div>
         <div className="relative min-w-0 flex-1">
           <p className="truncate text-lg leading-tight font-bold">{labels.ask}</p>

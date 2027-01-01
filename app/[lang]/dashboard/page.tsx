@@ -30,7 +30,8 @@ async function Overview() {
     { label: "Klerk kent je website nog niet", hint: "Vul je website in, dan leest Klerk hem.", done: Boolean(assistant), to: "/dashboard/train" },
     { label: "Je prijzen ontbreken nog", hint: "Zodat Klerk een prijs kan noemen.", done: Boolean(assistant?.prices.trim()), to: "/dashboard/train" },
     { label: "Je e-mailadres voor aanvragen ontbreekt", hint: "Zonder dit weet je niet wanneer er iets binnenkomt.", done: Boolean(assistant?.notifyEmail), to: "/dashboard/assistent" },
-    { label: "Je agenda is niet gekoppeld", hint: "Dan komen afspraken vanzelf in je agenda.", done: Boolean(calendar), to: "/dashboard/assistent" },
+    { label: "Je agenda is niet gekoppeld", hint: "Dan komen afspraken vanzelf in je agenda.", done: Boolean(calendar), to: "/dashboard/assistent", hash: "agenda" },
+    { label: "Klerk staat nog niet op je website", hint: "Plak één regel code in je website. Dit verdwijnt vanzelf zodra Klerk daar voor het eerst geladen is.", done: Boolean(assistant?.installedAt), to: "/dashboard/assistent", hash: "website" },
   ];
   const ready = steps.every((s) => s.done);
   const name = fullName.trim().split(/\s+/)[0];

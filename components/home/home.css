@@ -2083,6 +2083,27 @@
     font-size: 15.5px;
     color: var(--muted-foreground);
   }
+  .setup-photo {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .setup-avatar {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--sage);
+  }
+  .setup-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
   .install-code {
     display: flex;
     gap: 12px;

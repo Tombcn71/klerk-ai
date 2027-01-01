@@ -5,6 +5,12 @@ import { documentsText } from "@/lib/files";
 
 export type Position = "left" | "right";
 
+const MAX_GREETING = 200;
+/** The dashboard shrinks a picture to a small square first, so anything larger did not come from there. */
+const MAX_PHOTO = 80_000;
+/** Empty (no picture) or a small JPEG. */
+export const validPhoto = (v: string) => v === "" || (v.length <= MAX_PHOTO && /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(v));
+
 export type Assistant = {
   id: string;
   officeId: string;
@@ -14,6 +20,12 @@ export type Assistant = {
   /** Name shown on the button ("Stel {name} een vraag"); empty means Klerk. */
   assistantName: string;
   position: Position;
+  /** The first thing visitors read; empty means the greeting Klerk wrote while reading the website (data.greeting). */
+  greeting: string;
+  /** A small square picture as a data URL, shown in the button and the chat; empty means the sparkles. */
+  photo: string;
+  /** When the widget was first loaded on a website other than ours. */
+  installedAt: Date | null;
   /** One line per service: "Jaarrekening eenmanszaak: € 450". Added to what Klerk knows. */
   prices: string;
   /** Where requests and appointments are mailed. */
@@ -41,6 +53,9 @@ function ensureTable(): Promise<void> {
   `
     .then(() => sql`alter table klerk_assistants add column if not exists prices text not null default ''`)
     .then(() => sql`alter table klerk_assistants add column if not exists notify_email text not null default ''`)
+    .then(() => sql`alter table klerk_assistants add column if not exists greeting text not null default ''`)
+    .then(() => sql`alter table klerk_assistants add column if not exists photo text not null default ''`)
+    .then(() => sql`alter table klerk_assistants add column if not exists installed_at timestamptz`)
     .then(() => undefined)
     .catch((e) => {
       ready = undefined; // a failed connection must not be remembered: the next request tries again
@@ -55,6 +70,9 @@ type Row = {
   site_url: string;
   assistant_name: string;
   position: string;
+  greeting: string;
+  photo: string;
+  installed_at: Date | null;
   prices: string;
   notify_email: string;
   data: DemoData;
@@ -67,10 +85,29 @@ const toAssistant = (r: Row): Assistant => ({
   siteUrl: r.site_url,
   assistantName: r.assistant_name,
   position: r.position === "left" ? "left" : "right",
+  greeting: r.greeting ?? "",
+  photo: r.photo ?? "",
+  installedAt: r.installed_at ?? null,
   prices: r.prices ?? "",
   notifyEmail: r.notify_email ?? "",
   data: r.data,
 });
+
+/** What the dashboard shows and edits; never the knowledge itself. */
+export const assistantView = (a: Assistant) => ({
+  key: a.key,
+  siteUrl: a.siteUrl,
+  name: a.data.site.name,
+  assistantName: a.assistantName,
+  position: a.position,
+  greeting: a.greeting,
+  defaultGreeting: a.data.greeting,
+  photo: a.photo,
+  installed: a.installedAt !== null,
+  prices: a.prices,
+  notifyEmail: a.notifyEmail,
+});
+export type AssistantView = ReturnType<typeof assistantView>;
 
 // Short readable key without look-alike characters.
 const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
@@ -110,7 +147,7 @@ export async function saveAssistant(officeId: string, siteUrl: string, data: Dem
   return toAssistant(row);
 }
 
-export async function updateSettings(officeId: string, settings: { assistantName?: string; position?: Position; prices?: string; notifyEmail?: string }): Promise<void> {
+export async function updateSettings(officeId: string, settings: { assistantName?: string; position?: Position; greeting?: string; photo?: string; prices?: string; notifyEmail?: string }): Promise<void> {
   const sql = db();
   if (!sql) return;
   await ensureTable();
@@ -118,10 +155,21 @@ export async function updateSettings(officeId: string, settings: { assistantName
     await sql`update klerk_assistants set assistant_name = ${settings.assistantName.slice(0, 40)}, updated_at = now() where user_id = ${officeId}`;
   if (settings.position)
     await sql`update klerk_assistants set position = ${settings.position}, updated_at = now() where user_id = ${officeId}`;
+  if (settings.greeting !== undefined)
+    await sql`update klerk_assistants set greeting = ${settings.greeting.slice(0, MAX_GREETING)}, updated_at = now() where user_id = ${officeId}`;
+  if (settings.photo !== undefined)
+    await sql`update klerk_assistants set photo = ${settings.photo}, updated_at = now() where user_id = ${officeId}`;
   if (settings.prices !== undefined)
     await sql`update klerk_assistants set prices = ${settings.prices.slice(0, 6000)}, updated_at = now() where user_id = ${officeId}`;
   if (settings.notifyEmail !== undefined)
     await sql`update klerk_assistants set notify_email = ${settings.notifyEmail.slice(0, 200)}, updated_at = now() where user_id = ${officeId}`;
+}
+
+/** The widget was loaded on the customer's website: that step is done. */
+export async function markInstalled(id: string): Promise<void> {
+  const sql = db();
+  if (!sql) return;
+  await sql`update klerk_assistants set installed_at = now() where id = ${id} and installed_at is null`;
 }
 
 /** Everything Klerk knows. The owner's own prices and documents come first, the website after: if it ever has to be cut, the website goes. */

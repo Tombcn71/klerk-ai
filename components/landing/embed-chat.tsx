@@ -14,6 +14,7 @@ export function EmbedChat({
   data,
   assistantName,
   assistantKey,
+  photo,
   side,
   device,
   labels,
@@ -21,6 +22,7 @@ export function EmbedChat({
   data: DemoData;
   assistantName: string;
   assistantKey: string;
+  photo: string;
   side: "left" | "right";
   device: "desktop" | "mobile";
   labels: Dict["demo"]["chat"];
@@ -38,6 +40,7 @@ export function EmbedChat({
         name={data.site.name}
         assistantName={assistantName}
         assistantKey={assistantKey}
+        photo={photo}
         greeting={data.greeting}
         quickReplies={[...data.quickReplies].sort((a, b) => Number(isAboutCost(a)) - Number(isAboutCost(b)))}
         knowledge={data.knowledge}

@@ -1,23 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Check, Copy, FileText, Globe2, Loader2, Sparkles, Trash2, Upload } from "lucide-react";
 import { Link } from "./link";
 import { CalendarSetup } from "./calendar-setup";
 import { toast } from "./toast";
+import { useBackToOverview } from "./use-back-to-overview";
+import type { AssistantView } from "@/lib/assistants";
+import { smallPhoto } from "@/lib/small-photo";
 
-export type AssistantView = {
-  key: string;
-  siteUrl: string;
-  name: string;
-  assistantName: string;
-  position: "left" | "right";
-  prices: string;
-  notifyEmail: string;
-};
+export type { AssistantView };
 
-type Patch = { position?: "left" | "right"; assistantName?: string; prices?: string; notifyEmail?: string };
+type Patch = Partial<Pick<AssistantView, "position" | "assistantName" | "greeting" | "photo" | "prices" | "notifyEmail">>;
 
 /** Customers always load the widget from the live site, wherever the dashboard is opened. */
 const SITE = "https://www.klerkai.nl";
@@ -41,7 +35,7 @@ type DocFile = { id: string; name: string; chars: number };
 
 /** Train Klerk AI: the website, the prices, the documents. */
 export function TrainSetup({ initial }: { initial: AssistantView | null }) {
-  const router = useRouter();
+  const backToOverview = useBackToOverview();
   const [assistant, setAssistant] = useState<AssistantView | null>(initial);
   const [url, setUrl] = useState(initial?.siteUrl ?? "");
   const [reading, setReading] = useState<"idle" | "reading" | "failed">("idle");
@@ -76,7 +70,7 @@ export function TrainSetup({ initial }: { initial: AssistantView | null }) {
         setAssistant(json.assistant);
         setReading("idle");
         toast(`Klerk kent nu ${json.assistant.name}.`);
-        router.refresh(); // the other dashboard pages must know it too
+        backToOverview();
         return;
       }
     } catch {
@@ -116,7 +110,7 @@ export function TrainSetup({ initial }: { initial: AssistantView | null }) {
       setPricesState("saved");
       setPricesNote("");
       toast("Je prijzen zijn opgeslagen.");
-      router.refresh();
+      backToOverview();
     } else {
       setPricesState("error");
       toast("Opslaan is niet gelukt. Probeer het nog eens.", "error");
@@ -303,10 +297,15 @@ export function TrainSetup({ initial }: { initial: AssistantView | null }) {
 
 /** Agenda & website: where requests go, the agenda, the line for the website. */
 export function ConnectSetup({ initial }: { initial: AssistantView | null }) {
-  const router = useRouter();
+  const backToOverview = useBackToOverview();
   const [assistant, setAssistant] = useState<AssistantView | null>(initial);
   const [copied, setCopied] = useState(false);
   const [name, setName] = useState(initial?.assistantName ?? "");
+  const [greeting, setGreeting] = useState(initial?.greeting ?? "");
+  const [photo, setPhoto] = useState(initial?.photo ?? "");
+  const [position, setPosition] = useState(initial?.position ?? "right");
+  const [saving, setSaving] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState(initial?.notifyEmail ?? "");
 
   if (!assistant) {
@@ -325,6 +324,23 @@ export function ConnectSetup({ initial }: { initial: AssistantView | null }) {
         </div>
       </article>
     );
+  }
+
+  async function pickPhoto(file: File) {
+    const small = await smallPhoto(file);
+    if (small) setPhoto(small);
+    else toast("Deze foto kan ik niet openen. Kies een JPG of PNG.", "error");
+  }
+
+  async function saveLook() {
+    setSaving(true);
+    const a = await patchAssistant({ position, assistantName: name, greeting, photo }).catch(() => null);
+    setSaving(false);
+    toast(a ? "Opgeslagen. Zo ziet Klerk er nu uit op je website." : "Opslaan is niet gelukt. Probeer het nog eens.", a ? "ok" : "error");
+    if (a) {
+      setAssistant(a);
+      backToOverview();
+    }
   }
 
   const snippet = `<script src="${SITE}/widget.js" data-key="${assistant.key}" async></script>`;
@@ -354,7 +370,7 @@ export function ConnectSetup({ initial }: { initial: AssistantView | null }) {
               const a = await patchAssistant({ notifyEmail: email });
               if (a) {
                 setAssistant(a);
-                router.refresh();
+                backToOverview();
               }
               toast(a ? "Je e-mailadres is opgeslagen." : "Dit e-mailadres klopt niet. Controleer het en probeer het opnieuw.", a ? "ok" : "error");
             }}
@@ -366,7 +382,7 @@ export function ConnectSetup({ initial }: { initial: AssistantView | null }) {
 
       <CalendarSetup />
 
-      <article className="saas-card setup-card">
+      <article className="saas-card setup-card" id="website">
         <div className="card-heading">
           <div>
             <h2>3. Zet Klerk op je website</h2>
@@ -395,52 +411,93 @@ export function ConnectSetup({ initial }: { initial: AssistantView | null }) {
           </button>
         </div>
 
+        <p className="setup-note">
+          {assistant.installed ? (
+            <>
+              <Check size={14} /> Klerk staat op je website.
+            </>
+          ) : (
+            "Staat de regel op je website? Open je website dan één keer, dan ziet Klerk dat het gelukt is."
+          )}
+        </p>
+      </article>
+
+      <article className="saas-card setup-card">
+        <div className="card-heading">
+          <div>
+            <h2>4. Zo ziet Klerk eruit</h2>
+            <p>Wat je leeg laat, vult Klerk zelf in.</p>
+          </div>
+        </div>
         <div className="setup-options">
+          <div>
+            <strong>Naam</strong>
+            <div className="setup-form">
+              <input type="text" value={name} placeholder="Klerk" maxLength={40} onChange={(e) => setName(e.target.value)} aria-label="Naam van de assistent" />
+            </div>
+            <small>De knop zegt: &ldquo;Stel {name.trim() || "Klerk"} een vraag&rdquo;.</small>
+          </div>
+          <div>
+            <strong>Begroeting</strong>
+            <textarea
+              className="setup-textarea"
+              rows={2}
+              value={greeting}
+              maxLength={200}
+              placeholder={assistant.defaultGreeting}
+              onChange={(e) => setGreeting(e.target.value)}
+              aria-label="Begroeting"
+            />
+            <small>{greeting.trim() ? "Dit is het eerste wat bezoekers lezen." : <>Standaard: &ldquo;{assistant.defaultGreeting}&rdquo;</>}</small>
+          </div>
+          <div>
+            <strong>Foto</strong>
+            <div className="setup-photo">
+              <span className="setup-avatar">
+                {photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={photo} alt="Je foto" />
+                ) : (
+                  <Sparkles size={22} />
+                )}
+              </span>
+              <input
+                ref={photoInput}
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (f) void pickPhoto(f);
+                }}
+              />
+              <button className="button button-outline" onClick={() => photoInput.current?.click()}>
+                <Upload size={15} /> {photo ? "Andere foto" : "Foto kiezen"}
+              </button>
+              {photo && (
+                <button className="button button-outline" onClick={() => setPhoto("")}>
+                  <Trash2 size={15} /> Weghalen
+                </button>
+              )}
+            </div>
+            <small>{photo ? "Deze foto staat op de knop en boven het gesprek." : "Standaard: de sterretjes."}</small>
+          </div>
           <div>
             <strong>Waar staat de knop op een computer?</strong>
             <div className="segmented" role="group" aria-label="Plek van de knop">
               {(["left", "right"] as const).map((side) => (
-                <button
-                  key={side}
-                  className={assistant.position === side ? "active" : ""}
-                  onClick={async () => {
-                    const a = await patchAssistant({ position: side });
-                    if (a) setAssistant(a);
-                    toast(a ? "De plek van de knop is opgeslagen." : "Opslaan is niet gelukt.", a ? "ok" : "error");
-                  }}
-                  aria-pressed={assistant.position === side}
-                >
+                <button key={side} className={position === side ? "active" : ""} onClick={() => setPosition(side)} aria-pressed={position === side}>
                   {side === "left" ? "Links onder" : "Rechts onder"}
                 </button>
               ))}
             </div>
             <small>Op een telefoon staat de knop altijd in het midden.</small>
           </div>
-          <div>
-            <strong>Naam op de knop</strong>
-            <div className="setup-form">
-              <input
-                type="text"
-                value={name}
-                placeholder="Klerk"
-                maxLength={40}
-                onChange={(e) => {
-                  setName(e.target.value);
-                }}
-                aria-label="Naam van de assistent"
-              />
-              <button
-                className="button button-outline"
-                onClick={async () => {
-                  const a = await patchAssistant({ assistantName: name });
-                  if (a) setAssistant(a);
-                  toast(a ? "De naam op de knop is opgeslagen." : "Opslaan is niet gelukt.", a ? "ok" : "error");
-                }}
-              >
-                Opslaan
-              </button>
-            </div>
-            <small>De knop zegt: &ldquo;Stel {name.trim() || "Klerk"} een vraag&rdquo;.</small>
+          <div className="setup-form">
+            <button className="button button-dark" onClick={() => void saveLook()} disabled={saving}>
+              {saving ? <Loader2 size={15} className="spin" /> : "Opslaan"}
+            </button>
           </div>
         </div>
       </article>

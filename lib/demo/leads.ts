@@ -21,6 +21,8 @@ export type LeadInput = {
   /** Whose calendar it is in. The name is only filled in when the office has more than one calendar. */
   assignedTo?: string;
   assignedName?: string;
+  /** That colleague gets the mail too, next to the office. */
+  assignedEmail?: string;
   /** The office this request belongs to; with it the request always lands in their dashboard. */
   ownerId?: string;
   /** UTC start of the agreed appointment. */
@@ -72,16 +74,16 @@ async function notify(l: LeadInput): Promise<boolean> {
   let ok = false;
 
   const to = l.notifyTo || process.env.LEAD_NOTIFY_EMAIL;
+  const subject = when && l.inCalendar ? `Nieuwe afspraak: ${l.name}, ${when}` : `Nieuwe aanvraag: ${l.name}${l.place ? `, ${l.place}` : ""}${total}`;
   if (to) {
-    const res = await resend.emails.send({
-      from: FROM(),
-      to,
-      replyTo: customerEmail,
-      subject: when && l.inCalendar ? `Nieuwe afspraak: ${l.name}, ${when}` : `Nieuwe aanvraag: ${l.name}${l.place ? `, ${l.place}` : ""}${total}`,
-      text: leadText(l),
-    });
+    const res = await resend.emails.send({ from: FROM(), to, replyTo: customerEmail, subject, text: leadText(l) });
     if (res.error) console.error("lead mail failed", res.error.message);
     ok = !res.error;
+  }
+  // The colleague whose calendar it is in, unless that is the address the office already uses.
+  if (l.inCalendar && l.assignedEmail && l.assignedEmail.toLowerCase() !== to?.trim().toLowerCase()) {
+    const res = await resend.emails.send({ from: FROM(), to: l.assignedEmail, replyTo: customerEmail, subject, text: leadText({ ...l, assignedName: undefined }) });
+    if (res.error) console.error("colleague mail failed", res.error.message);
   }
 
   // Only for a real customer of ours and an appointment that really is in the calendar: never from a demo.

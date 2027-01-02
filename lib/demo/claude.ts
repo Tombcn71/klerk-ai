@@ -289,6 +289,7 @@ export async function answer(
           inCalendar: booked === "booked",
           assignedTo: by?.userId,
           assignedName: team ? by?.name : undefined,
+          assignedEmail: team ? by?.email : undefined,
           ownerId: calendars[0]?.officeId ?? ownerId,
           appointmentStart: startMs !== null && startMs > Date.now() && booked !== "failed" ? new Date(startMs) : undefined,
         });

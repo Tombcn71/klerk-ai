@@ -27,6 +27,8 @@ export type CalendarConnection = {
   /** The person whose calendar this is. */
   userId: string;
   name: string;
+  /** What they sign in with; their own appointments are mailed there. */
+  email: string;
   provider: Provider;
   /** The account that was connected, shown to the owner. */
   account: string;
@@ -79,7 +81,7 @@ function ensureTable(): Promise<void> {
     }));
 }
 
-type Row = { office_id: string; user_id: string; name: string | null; provider: Provider; account: string; refresh_token: string; settings: Partial<CalendarSettings> };
+type Row = { office_id: string; user_id: string; name: string | null; email: string | null; provider: Provider; account: string; refresh_token: string; settings: Partial<CalendarSettings> };
 
 /** Every calendar of the office, the one that was connected first on top. */
 export async function getConnections(officeId: string): Promise<CalendarConnection[]> {
@@ -87,7 +89,7 @@ export async function getConnections(officeId: string): Promise<CalendarConnecti
   if (!sql) return [];
   await ensureTable();
   const rows = await sql<Row[]>`
-    select a.*, u.name from klerk_agendas a left join klerk_users u on u.id = a.user_id
+    select a.*, u.name, u.email from klerk_agendas a left join klerk_users u on u.id = a.user_id
     where a.office_id = ${officeId} order by a.created_at, a.user_id`;
   return rows.flatMap((row) => {
     try {
@@ -96,6 +98,7 @@ export async function getConnections(officeId: string): Promise<CalendarConnecti
           officeId: row.office_id,
           userId: row.user_id,
           name: row.name ?? "",
+          email: row.email ?? "",
           provider: row.provider,
           account: row.account,
           refreshToken: open(row.refresh_token),

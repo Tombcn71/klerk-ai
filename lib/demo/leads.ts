@@ -18,6 +18,9 @@ export type LeadInput = {
   notifyTo?: string;
   /** The appointment is already in the owner's calendar. */
   inCalendar?: boolean;
+  /** Whose calendar it is in. The name is only filled in when the office has more than one calendar. */
+  assignedTo?: string;
+  assignedName?: string;
   /** The office this request belongs to; with it the request always lands in their dashboard. */
   ownerId?: string;
   /** UTC start of the agreed appointment. */
@@ -38,7 +41,7 @@ export function leadText(l: LeadInput): string {
     l.place ? `Plaats: ${l.place}` : "",
     l.floor ? `Verdieping: ${l.floor}` : "",
     l.appointmentStart || l.preferredDay ? `${l.inCalendar ? "Afspraak" : "Voorkeursdag"}: ${l.appointmentStart ? WHEN.format(l.appointmentStart) : l.preferredDay}` : "",
-    l.inCalendar ? "Deze afspraak staat al in je agenda." : "",
+    l.inCalendar ? `Deze afspraak staat al in ${l.assignedName ? `de agenda van ${l.assignedName}` : "je agenda"}.` : "",
     "",
     l.priceAccepted
       ? "De klant heeft de prijs gezien en is akkoord."
@@ -121,12 +124,12 @@ export async function saveLead(l: LeadInput): Promise<{ saved: boolean; mailed: 
       await ensureLeadsTable();
       await sql`
         insert into klerk_leads
-          (company, name, phone, email, place, floor, preferred_day, description, items, total_cents, price_accepted, conversation, user_id, appointment_start, in_calendar)
+          (company, name, phone, email, place, floor, preferred_day, description, items, total_cents, price_accepted, conversation, user_id, appointment_start, in_calendar, assigned_to, assigned_name)
         values
           (${l.company}, ${l.name}, ${l.phone}, ${l.email ?? null}, ${l.place ?? null}, ${l.floor ?? null},
            ${l.preferredDay ?? null}, ${l.description ?? null},
            ${sql.json((l.quote?.lines ?? []) as never)}, ${l.quote?.totalCents ?? null}, ${l.priceAccepted},
-           ${sql.json(l.conversation as never)}, ${l.ownerId ?? null}, ${l.appointmentStart ?? null}, ${Boolean(l.inCalendar)})
+           ${sql.json(l.conversation as never)}, ${l.ownerId ?? null}, ${l.appointmentStart ?? null}, ${Boolean(l.inCalendar)}, ${l.assignedTo ?? ""}, ${l.assignedName ?? ""})
       `;
       saved = true;
     } catch (e) {

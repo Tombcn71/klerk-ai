@@ -17,6 +17,8 @@ const KINDS: [Kind, string][] = [
 ];
 type View = {
   connection: { provider: "google" | "microsoft"; account: string; settings: Settings } | null;
+  /** Colleagues who have connected their own calendar. */
+  team: { name: string; provider: "google" | "microsoft" }[];
   available: { google: boolean; microsoft: boolean };
 };
 
@@ -82,7 +84,7 @@ export function CalendarSetup() {
       <div className="card-heading">
         <div>
           <h2>2. Koppel je agenda</h2>
-          <p>Klerk ziet wanneer je vrij bent en zet afspraken direct in je agenda. Alleen je vrije tijden gaan naar onze AI-leverancier, nooit wat er in je agenda staat.</p>
+          <p>Klerk ziet wanneer je vrij bent en zet afspraken direct in je agenda. Alleen je vrije tijden gaan naar onze AI-leverancier, nooit wat er in je agenda staat. Elke collega koppelt hier de eigen agenda.</p>
         </div>
       </div>
 
@@ -145,6 +147,12 @@ export function CalendarSetup() {
         </ul>
       )}
 
+      {view && view.team.length > 0 && (
+        <p className="setup-note">
+          Ook gekoppeld: {view.team.map((t) => `${t.name} (${NAME[t.provider]})`).join(", ")}. Klerk plant een afspraak bij wie er vrij is.
+        </p>
+      )}
+
       {view?.connection && settings && (
         <div className="setup-options">
           <div>
@@ -185,6 +193,7 @@ export function CalendarSetup() {
               </select>
             </div>
           </div>
+          {view.team.length > 0 && <p className="setup-note">Je dagen, uren en videolink zijn van jou. De rest geldt voor het hele kantoor.</p>}
           <div>
             <strong>Hoe vinden afspraken plaats?</strong>
             <div className="segmented" role="group" aria-label="Soort afspraak">

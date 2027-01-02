@@ -8,7 +8,7 @@ import { RequestCard, Stat, Status, type Step } from "@/components/design/dashbo
 import { getAssistantForOffice } from "@/lib/assistants";
 import { getAccount } from "@/lib/billing/accounts";
 import { monthConversations, planLimit } from "@/lib/billing/usage";
-import { getConnection } from "@/lib/calendar/store";
+import { getConnections } from "@/lib/calendar/store";
 import { monthCounts, requestsFor } from "@/lib/requests";
 
 export const metadata: Metadata = {
@@ -21,10 +21,10 @@ const daysLeft = (d: Date | null) => (d ? Math.max(0, Math.ceil((d.getTime() - D
 
 async function Overview() {
   const { officeId, name: fullName } = await requireAccess();
-  const [account, assistant, calendar, counts, conversations, latest] = await Promise.all([
+  const [account, assistant, calendars, counts, conversations, latest] = await Promise.all([
     getAccount(officeId),
     getAssistantForOffice(officeId),
-    getConnection(officeId),
+    getConnections(officeId),
     monthCounts(officeId),
     monthConversations(officeId),
     requestsFor(officeId, 5),
@@ -33,7 +33,7 @@ async function Overview() {
     { label: "Klerk kent je website nog niet", hint: "Vul je website in, dan leest Klerk hem.", done: Boolean(assistant), to: "/dashboard/train" },
     { label: "Je prijzen ontbreken nog", hint: "Zodat Klerk een prijs kan noemen.", done: Boolean(assistant?.prices.trim()), to: "/dashboard/train" },
     { label: "Je e-mailadres voor aanvragen ontbreekt", hint: "Zonder dit weet je niet wanneer er iets binnenkomt.", done: Boolean(assistant?.notifyEmail), to: "/dashboard/assistent" },
-    { label: "Je agenda is niet gekoppeld", hint: "Dan komen afspraken vanzelf in je agenda.", done: Boolean(calendar), to: "/dashboard/assistent", hash: "agenda" },
+    { label: "Je agenda is niet gekoppeld", hint: "Dan komen afspraken vanzelf in je agenda.", done: calendars.length > 0, to: "/dashboard/assistent", hash: "agenda" },
     { label: "Klerk staat nog niet op je website", hint: "Plak één regel code in je website. Dit verdwijnt vanzelf zodra Klerk daar voor het eerst geladen is.", done: Boolean(assistant?.installedAt), to: "/dashboard/assistent", hash: "website" },
   ];
   const limit = planLimit(account?.plan);

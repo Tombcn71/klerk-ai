@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Site } from "./scrape";
 import { amsterdamToUtc, todayLine, type Appointment } from "./appointment";
-import { book, freeSlots, type Slot } from "@/lib/calendar";
+import { book, freeSlots, named, type Booking, type Slot } from "@/lib/calendar";
 import type { CalendarConnection } from "@/lib/calendar/store";
 import { saveLead } from "./leads";
 import { customerWebsite, KIND_LABELS, ownWebsite, SETUP } from "./instructions";
@@ -87,17 +87,21 @@ export async function answer(
   notifyTo?: string,
   /** On a customer's real website: no demo wording. */
   live = false,
-  /** The owner's connected calendar: Klerk then offers real free times and books them. */
-  calendar: CalendarConnection | null = null,
+  /** The calendars of the office: Klerk then offers the times someone is really free and books them. */
+  calendars: CalendarConnection[] = [],
   /** The owner of the assistant on a real website: requests are stored for them. */
   ownerId?: string,
 ): Promise<{ text: string; appointment?: Appointment }> {
-  const kinds = calendar?.settings.kinds ?? [];
+  // What kind of appointment, how long and where is the same for the whole office.
+  const office = calendars[0]?.settings;
+  const kinds = office?.kinds ?? [];
+  const team = calendars.length > 1;
+  const colleague = { type: "string", description: "Alleen als de bezoeker zelf om een bepaalde medewerker vraagt: die naam" };
   // The rules and the website stay the same during a conversation, so they are cached; the clock goes in a block of its own after that.
   const system: Anthropic.Beta.BetaTextBlockParam[] = [
     {
       type: "text",
-      text: kind === "self" ? ownWebsite(knowledge) : customerWebsite({ name, assistant, knowledge, live, hasCalendar: Boolean(calendar), kinds }),
+      text: kind === "self" ? ownWebsite(knowledge) : customerWebsite({ name, assistant, knowledge, live, hasCalendar: Boolean(office), team, kinds }),
       cache_control: { type: "ephemeral" },
     },
     ...(kind === "demo" ? [{ type: "text" as const, text: todayLine() }] : []),
@@ -126,14 +130,14 @@ export async function answer(
       },
     });
   }
-  if (kind === "demo" && calendar) {
+  if (kind === "demo" && office) {
     tools.push({
       name: "check_availability",
       description: "De vrije tijden in de echte agenda van het bedrijf (Nederlandse tijd). Gebruik dit voordat je een tijd voorstelt of zegt dat iets niet kan. " +
         "Zonder datum krijg je de eerstvolgende vrije tijden; noemt de klant een dag, geef die dan mee en je krijgt alle vrije tijden van die dag.",
       input_schema: {
         type: "object",
-        properties: { date: { type: "string", description: "De dag die de klant noemt, YYYY-MM-DD" } },
+        properties: { date: { type: "string", description: "De dag die de klant noemt, YYYY-MM-DD" }, ...(team && { colleague }) },
       },
     });
   }
@@ -153,6 +157,7 @@ export async function answer(
           preferred_day: { type: "string" },
           meeting: { type: "string", enum: ["phone", "office", "video", "onsite"], description: "Soort afspraak" },
           start: { type: "string", description: "Begin van de afspraak, YYYY-MM-DDTHH:mm in Nederlandse tijd" },
+          ...(team && { colleague }),
           duration_minutes: { type: "integer", minimum: 15, maximum: 240, description: "Standaard 30" },
           description: { type: "string", description: "Wat het bedrijf verder moet weten, in het Nederlands" },
           price_accepted: { type: "boolean" },
@@ -209,13 +214,16 @@ export async function answer(
           total: euro(lastQuote.totalCents),
           not_found_ask_customer: lastQuote.unknown,
         };
-      } else if (block.name === "check_availability" && calendar) {
+      } else if (block.name === "check_availability" && office) {
         try {
           const say = (list: Slot[]) => list.map((x) => ({ start: x.start, say: x.label }));
           const date = /^\d{4}-\d{2}-\d{2}$/.test(String(input.date ?? "")) ? String(input.date) : undefined;
-          const onDay = date ? await freeSlots(calendar, { date }) : [];
-          const slots = onDay.length > 0 ? onDay : await freeSlots(calendar);
-          output = slots.length > 0 ? { ...(date && onDay.length === 0 && { note: `Op ${date} is niets vrij; dit zijn de eerstvolgende vrije tijden.` }), slots: say(slots) } : { slots: [], note: "Geen vrije tijden in de komende twee weken; bied aan dat het bedrijf contact opneemt." };
+          const asked = team ? String(input.colleague ?? "").trim() : "";
+          const wanted = asked ? named(calendars, asked) : [];
+          const who = wanted.length > 0 ? wanted : calendars;
+          const onDay = date ? await freeSlots(who, { date }) : [];
+          const slots = onDay.length > 0 ? onDay : await freeSlots(who);
+          output = slots.length > 0 ? { ...(date && onDay.length === 0 && { note: `Op ${date} is niets vrij; dit zijn de eerstvolgende vrije tijden.` }), ...(asked && wanted.length === 0 && { colleague_note: `Van ${asked} is geen agenda bekend. Dit zijn de vrije tijden van andere collega's; zeg dat eerlijk en geef de naam wel door.` }), slots: say(slots) } : { slots: [], note: "Geen vrije tijden in de komende twee weken; bied aan dat het bedrijf contact opneemt." };
         } catch (e) {
           console.error("availability failed", e instanceof Error ? e.message : e);
           output = { error: "De agenda is even niet bereikbaar; neem de aanvraag op en zeg dat het bedrijf een tijd bevestigt." };
@@ -226,33 +234,40 @@ export async function answer(
         const startMs = input.start ? amsterdamToUtc(String(input.start)) : null;
         const picked = String(input.meeting ?? "") as keyof typeof KIND_LABELS;
         const meetingKind = kinds.includes(picked) ? picked : kinds.length === 1 ? kinds[0] : undefined;
-        const cs = calendar?.settings;
-        const where = meetingKind === "office" ? cs?.address : meetingKind === "video" ? cs?.videoLink : meetingKind === "onsite" ? (input.place ? String(input.place) : undefined) : undefined;
+        const asked = team ? String(input.colleague ?? "").trim().slice(0, 60) : "";
+        const wanted = asked ? named(calendars, asked) : [];
+        // Everyone uses their own video link; whoever has not filled one in yet borrows that of a colleague.
+        const placeOf = (c?: CalendarConnection) =>
+          meetingKind === "office" ? office?.address : meetingKind === "video" ? c?.settings.videoLink || calendars.find((x) => x.settings.videoLink)?.settings.videoLink : meetingKind === "onsite" && input.place ? String(input.place) : undefined;
         const phoneText = String(input.phone ?? "");
-        const forOwner = meetingKind ? `Soort afspraak: ${KIND_LABELS[meetingKind]}${meetingKind === "phone" ? ` (bel de klant op ${phoneText})` : where ? `: ${where}` : ""}` : "";
-        const forCustomer = !meetingKind
+        const ownerNote = (where?: string) => [meetingKind ? `Soort afspraak: ${KIND_LABELS[meetingKind]}${meetingKind === "phone" ? ` (bel de klant op ${phoneText})` : where ? `: ${where}` : ""}` : "", asked ? `Gevraagd naar: ${asked}` : ""].filter(Boolean).join("\n");
+        const customerText = (where?: string) =>
+          !meetingKind
           ? ""
           : meetingKind === "phone"
             ? `Telefonisch: je wordt gebeld op ${phoneText}.`
             : meetingKind === "video"
               ? `Videogesprek: ${where}`
               : `${KIND_LABELS[meetingKind]}${where ? `: ${where}` : ""}`;
-        let booked: "booked" | "taken" | "none" | "failed" = "none";
-        if (startMs !== null && startMs > Date.now() && calendar) {
-          const minutes = Math.min(240, Math.max(15, Number(input.duration_minutes) || calendar.settings.minutes));
+        let booking: Booking | { state: "failed" } = { state: "none" };
+        if (startMs !== null && startMs > Date.now() && office) {
+          const minutes = Math.min(240, Math.max(15, Number(input.duration_minutes) || office.minutes));
           try {
-            booked = await book(calendar.officeId, {
+            booking = await book(wanted.length > 0 ? wanted : calendars, startMs, startMs + minutes * 60000, (c) => ({
               title: `${String(input.name ?? "Klant")}: afspraak via Klerk`,
-              start: new Date(startMs).toISOString(),
-              end: new Date(startMs + minutes * 60000).toISOString(),
-              details: [forOwner, `Telefoon: ${String(input.phone ?? "")}`, input.email ? `E-mail: ${String(input.email)}` : "", input.description ? String(input.description) : ""].filter(Boolean).join("\n"),
-              location: where || (input.place ? String(input.place) : undefined),
-            });
+              details: [ownerNote(placeOf(c)), `Telefoon: ${String(input.phone ?? "")}`, input.email ? `E-mail: ${String(input.email)}` : "", input.description ? String(input.description) : ""].filter(Boolean).join("\n"),
+              location: placeOf(c) || (input.place ? String(input.place) : undefined),
+            }));
           } catch (e) {
             console.error("booking failed", e instanceof Error ? e.message : e);
-            booked = "failed";
+            booking = { state: "failed" };
           }
         }
+        const booked = booking.state;
+        const by = booking.state === "booked" ? booking.by : undefined;
+        const where = placeOf(by);
+        const forOwner = ownerNote(where);
+        const forCustomer = customerText(where);
         if (booked === "taken") {
           output = { ok: false, error: "Deze tijd is net bezet. Bied andere vrije tijden aan (gebruik check_availability)." };
           results.push({ type: "tool_result", tool_use_id: block.id, content: JSON.stringify(output) });
@@ -272,7 +287,9 @@ export async function answer(
           notifyTo,
           customerNote: forCustomer || undefined,
           inCalendar: booked === "booked",
-          ownerId: calendar?.officeId ?? ownerId,
+          assignedTo: by?.userId,
+          assignedName: team ? by?.name : undefined,
+          ownerId: calendars[0]?.officeId ?? ownerId,
           appointmentStart: startMs !== null && startMs > Date.now() && booked !== "failed" ? new Date(startMs) : undefined,
         });
         // On a real website the card only appears for an appointment that is really in the calendar; a demo shows it as an example.

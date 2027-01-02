@@ -76,7 +76,7 @@ export function RequestCard({ r }: { r: OwnerRequest }) {
         <p className="dash-when">
           <CalendarCheck size={16} />
           <span className="dash-cap">{dayTime(r.appointmentStart)}</span>
-          <span className="dash-note">{r.inCalendar ? "Staat in je agenda" : "Zet hem zelf in je agenda"}</span>
+          <span className="dash-note">{r.inCalendar ? (r.colleague ? `In de agenda van ${r.colleague}` : "Staat in je agenda") : "Zet hem zelf in je agenda"}</span>
         </p>
       )}
       {!r.appointmentStart && r.when && (

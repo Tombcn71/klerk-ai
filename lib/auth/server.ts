@@ -111,14 +111,14 @@ export const auth = betterAuth({
         member: { modelName: "klerk_office_members" },
         invitation: { modelName: "klerk_office_invitations" },
       },
-      sendInvitationEmail: async ({ email, inviter, organization: office }) => {
-        const name = plainName(inviter.user.name) || "Een collega";
-        const company = plainName((await getAssistantForOffice(office.id))?.data.site.name ?? "");
+      // The invitation comes from the office, never from a person or their e-mail address.
+      sendInvitationEmail: async ({ email, organization: office }) => {
+        const name = plainName((await getAssistantForOffice(office.id))?.data.site.name ?? "") || plainName(office.name) || "Je kantoor";
         return sendAccountMail({
           to: email,
-          subject: `${name} nodigt je uit voor Klerk AI${company && ` van ${company}`}`,
-          // No other e-mail addresses in the text: an address that is not the sender's looks like phishing to spam filters.
-          lines: [`${name} wil samen met jou Klerk AI${company && ` van ${company}`} gebruiken. Je krijgt een eigen account en ziet dezelfde aanvragen.`],
+          fromName: `${name} via Klerk AI`,
+          subject: `${name} nodigt je uit voor Klerk AI`,
+          lines: [`${name} nodigt je uit om samen Klerk AI te gebruiken. Je krijgt een eigen account en ziet dezelfde aanvragen.`],
           button: { label: "Uitnodiging bekijken", url: `${baseURL}/uitnodiging` },
           after: "Meld je aan met het e-mailadres waarop je deze mail kreeg. De uitnodiging is 7 dagen geldig.",
         });

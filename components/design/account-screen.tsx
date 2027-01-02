@@ -288,7 +288,7 @@ export function NewPassword({ token }: { token?: string }) {
   );
 }
 
-export function InvitationScreen({ email, invitations, hasOffice }: { email: string; invitations: { id: string; inviter: string; inviterEmail: string }[]; hasOffice: boolean }) {
+export function InvitationScreen({ email, company, invitations, hasOffice }: { email: string; /** Whose Klerk it is; empty while no website has been read. */ company: string; invitations: { id: string; inviter: string; inviterEmail: string }[]; hasOffice: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const first = invitations[0];
@@ -319,7 +319,7 @@ export function InvitationScreen({ email, invitations, hasOffice }: { email: str
     );
   }
   return (
-    <AccountFrame title={<>Samen met <em>Klerk.</em></>} lead={<><strong>{first.inviter}</strong> ({first.inviterEmail}) nodigt je uit. Jullie zien dezelfde aanvragen en instellingen.</>}>
+    <AccountFrame title={<>Samen met <em>Klerk.</em></>} lead={<><strong>{first.inviter}</strong> ({first.inviterEmail}) nodigt je uit voor Klerk{company && <> van <strong>{company}</strong></>}. Jullie zien dezelfde aanvragen en instellingen.</>}>
       <div className="login-card">
         {error && <p className="login-error" role="alert">{error}</p>}
         <button type="button" className="button button-dark" disabled={busy} onClick={() => answer(true)}>

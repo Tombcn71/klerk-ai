@@ -115,10 +115,11 @@ export const auth = betterAuth({
         const name = plainName(inviter.user.name) || "Een collega";
         return sendAccountMail({
           to: email,
-          subject: "Uitnodiging voor Klerk AI",
-          lines: [`${name} (${inviter.user.email}) nodigt je uit om samen Klerk AI te gebruiken. Je krijgt een eigen account en ziet dezelfde aanvragen.`],
+          subject: `${name} heeft je toegevoegd aan Klerk AI`,
+          // No other e-mail addresses in the text: an address that is not the sender's looks like phishing to spam filters.
+          lines: [`${name} wil samen met jou Klerk AI gebruiken. Je krijgt een eigen account en ziet dezelfde aanvragen.`],
           button: { label: "Uitnodiging bekijken", url: `${baseURL}/uitnodiging` },
-          after: `Meld je aan met dit e-mailadres: ${email}. De uitnodiging is 7 dagen geldig.`,
+          after: "Meld je aan met het e-mailadres waarop je deze mail kreeg. De uitnodiging is 7 dagen geldig.",
         });
       },
       organizationHooks: {

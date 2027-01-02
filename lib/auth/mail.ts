@@ -4,9 +4,9 @@ type Mail = { to: string; subject: string; lines: string[]; button: { label: str
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** A name typed by someone else, safe to put in a mail: one short line, no links. */
+/** A name typed by someone else, safe to put in a mail: one short line, no links, addresses or domain names (spam filters distrust those). */
 export const plainName = (s: string) =>
-  s.replace(/[\r\n\t<>"]/g, " ").replace(/\S*(:\/\/|www\.|\.[a-z]{2,}\/)\S*/gi, "").replace(/\s+/g, " ").trim().slice(0, 60);
+  s.replace(/[\r\n\t<>"]/g, " ").replace(/\S*(:\/\/|www\.|\.[a-z]{2,}\/)\S*/gi, "").replace(/\S+@\S+/g, "").replace(/([\w-]{3,})\.(nl|com|dev|net|org|eu|be|de|io|ai|app|info|online)\b/gi, "$1").replace(/\s+/g, " ").trim().slice(0, 60);
 
 /** Account mails (confirm, new password, invitation) use the same verified domain as the request mails. */
 const from = () => {
